@@ -27,6 +27,11 @@ SafeRide NYC uses four public data sources. All data is downloaded automatically
   updated once a year, so we add the year-to-date dataset for the most recent period and remove duplicates
   by complaint number.
 - **Fields used:** complaint number, date, time, borough, offense description, law category, latitude, longitude.
+- **Two categories:** we label each complaint as a **crime against riders** (assault, felony assault, robbery,
+  grand and petit larceny, harassment, sex crimes, offenses against the person, jostling) or **enforcement and
+  other** (fare evasion and other theft-of-service offenses, administrative code, drugs, weapons, trespass, and
+  similar). Our safety measure is crimes against riders, because enforcement counts mostly reflect police activity.
+  Staten Island is excluded from modeling because it has the Staten Island Railway, not the NYC Subway.
 - **Limitations:** Includes only reported incidents. Places with more police presence may record more complaints.
   Some records are missing coordinates or borough. The year-to-date dataset is updated quarterly, so the most
   recent months may not be available yet.
@@ -35,8 +40,10 @@ SafeRide NYC uses four public data sources. All data is downloaded automatically
 - **What it contains:** Estimated subway ridership by station complex, hour, and fare payment type.
 - **How we use it:** The MTA server sums the hourly data for us, so we download only:
   (a) daily ridership by borough, for the prediction model, and
-  (b) total ridership by station complex and hour of day, for the station map.
-  Station coordinates also come from this dataset.
+  (b) ridership by station complex and hour of day, for the station map.
+  Summing every hour of 32 months by station was too slow for the MTA server, so for (b) we download 10
+  sample weeks (one per season, July 2023 to October 2025), calculate each station's share of its borough's
+  riders by hour, and scale it to the real borough totals from (a). Station coordinates also come from this dataset.
 - **Limitations:** Ridership is estimated from fare taps and does not include fare evasion. The data is split into
   two datasets by year, so we combine them.
 
@@ -55,7 +62,8 @@ SafeRide NYC uses four public data sources. All data is downloaded automatically
 1. **Daily borough table:** one row per borough per day, including days with zero incidents. Each row has the
    incident count, ridership, weather, and calendar features (day of week, month, weekend, federal holiday).
 2. **Station rates:** each incident with coordinates is matched to the nearest station complex within 300 meters.
-   We then calculate incidents per 100,000 riders for each station and time of day (training period only).
+   We then calculate incidents per 100,000 riders for each station and time of day (training period only),
+   using the estimated station ridership described above.
    Stations with very low ridership are flagged because a single incident can create a misleading rate.
 
 ## Processed Files (`data/processed/`)

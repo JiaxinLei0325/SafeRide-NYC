@@ -1,0 +1,152 @@
+{
+  "selected_model": "Poisson regression",
+  "train_period": [
+    "2023-05-01",
+    "2025-12-31"
+  ],
+  "test_period": [
+    "2026-01-01",
+    "2026-09-30"
+  ],
+  "cv_summary": [
+    {
+      "model": "Baseline (borough x weekday average)",
+      "MAE": 1.7908,
+      "RMSE": 2.3281,
+      "Poisson deviance": 1.3138
+    },
+    {
+      "model": "Poisson regression",
+      "MAE": 1.7931,
+      "RMSE": 2.3235,
+      "Poisson deviance": 1.3091
+    },
+    {
+      "model": "Random forest",
+      "MAE": 1.8619,
+      "RMSE": 2.4137,
+      "Poisson deviance": 1.4029
+    },
+    {
+      "model": "Gradient boosting (Poisson)",
+      "MAE": 1.9535,
+      "RMSE": 2.5341,
+      "Poisson deviance": 1.5081
+    }
+  ],
+  "test_scores": [
+    {
+      "model": "Baseline (borough x weekday average)",
+      "MAE": 1.9609,
+      "RMSE": 2.6865,
+      "Poisson deviance": 1.5222
+    },
+    {
+      "model": "Poisson regression",
+      "MAE": 1.9939,
+      "RMSE": 2.7244,
+      "Poisson deviance": 1.5586
+    },
+    {
+      "model": "Random forest",
+      "MAE": 2.0416,
+      "RMSE": 2.7785,
+      "Poisson deviance": 1.6306
+    },
+    {
+      "model": "Gradient boosting (Poisson)",
+      "MAE": 2.0636,
+      "RMSE": 2.8268,
+      "Poisson deviance": 1.6789
+    }
+  ],
+  "improvement_over_baseline": -0.0168,
+  "noise_floor_mae": 1.6292,
+  "fairness_by_borough": [
+    {
+      "borough": "BRONX",
+      "avg_incidents": 3.2857,
+      "MAE": 1.8504,
+      "avg_bias": -0.9578,
+      "relative_error": 0.5632
+    },
+    {
+      "borough": "BROOKLYN",
+      "avg_incidents": 4.8681,
+      "MAE": 2.02,
+      "avg_bias": -0.6105,
+      "relative_error": 0.4149
+    },
+    {
+      "borough": "MANHATTAN",
+      "avg_incidents": 8.4799,
+      "MAE": 2.6758,
+      "avg_bias": -0.292,
+      "relative_error": 0.3155
+    },
+    {
+      "borough": "QUEENS",
+      "avg_incidents": 2.7619,
+      "MAE": 1.4295,
+      "avg_bias": 0.2407,
+      "relative_error": 0.5176
+    }
+  ],
+  "feature_importance": {
+    "month": -0.01528,
+    "snow_in": -0.00684,
+    "precip_in": -0.00304,
+    "holiday": -0.00026,
+    "weekend": 0.00023,
+    "dow": 0.00622,
+    "tmax_f": 0.01112,
+    "log_riders": 0.20872,
+    "borough": 0.63755
+  },
+  "rate_model": {
+    "type": "Poisson",
+    "dispersion": 1.224,
+    "rate_ratios": [
+      {
+        "factor": "Each +10\u00b0F daily high",
+        "rate_ratio": 1.0076,
+        "ci_low": 0.9887,
+        "ci_high": 1.0268,
+        "p_value": 0.4334,
+        "change": "+0.8%"
+      },
+      {
+        "factor": "Each +1 inch of rain",
+        "rate_ratio": 1.1072,
+        "ci_low": 1.0608,
+        "ci_high": 1.1557,
+        "p_value": 0.0,
+        "change": "+10.7%"
+      },
+      {
+        "factor": "Each +1 inch of snow",
+        "rate_ratio": 1.0843,
+        "ci_low": 1.0336,
+        "ci_high": 1.1374,
+        "p_value": 0.0009,
+        "change": "+8.4%"
+      },
+      {
+        "factor": "Federal holiday",
+        "rate_ratio": 1.4034,
+        "ci_low": 1.2764,
+        "ci_high": 1.543,
+        "p_value": 0.0,
+        "change": "+40.3%"
+      }
+    ],
+    "weekday_vs_monday": {
+      "Tue": 0.9576,
+      "Wed": 0.9515,
+      "Thu": 0.9701,
+      "Fri": 1.022,
+      "Sat": 1.4528,
+      "Sun": 1.6759
+    }
+  }
+}

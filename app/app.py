@@ -31,7 +31,8 @@ def load():
 stations, dropin, results, preds, summary = load()
 
 st.title("🚇 SafeRide NYC")
-st.caption("When and where are NYC subway riders most likely to experience a reported safety incident? "
+st.caption("When and where are NYC subway riders most likely to experience a reported crime against them "
+           "(assault, robbery, larceny, harassment, sex crimes)? "
            f"Station rates use NYPD complaint data from {summary.get('train_start', 'May 2023')} "
            f"to {summary.get('train_end', 'Dec 2025')}, divided by MTA ridership.")
 
@@ -127,7 +128,10 @@ with tab_model:
         best = next(r for r in results["test_scores"] if r["model"] == results["selected_model"])
         m1.metric("Selected model", results["selected_model"])
         m2.metric("Average error (MAE), 2026", f"{best['MAE']:.2f} incidents/day")
-        m3.metric("Better than baseline by", f"{results['improvement_over_baseline']:.0%}")
+        m3.metric("Best possible error (random noise only)", f"{results.get('noise_floor_mae', float('nan')):.2f} incidents/day")
+        st.caption(f"Change vs simple baseline (borough x weekday average): {results['improvement_over_baseline']:+.1%}. "
+                   "Day-to-day counts are close to the random-noise floor, so the main value of the model is "
+                   "explaining how conditions change the rate per rider (table below), not exact daily forecasts.")
 
         st.markdown("**All models on the 2026 test set** (lower is better)")
         st.dataframe(pd.DataFrame(results["test_scores"]).round(3), hide_index=True, width="stretch")

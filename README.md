@@ -17,7 +17,8 @@ fair information about when and where safety incidents are most likely. Raw inci
 stations look the most dangerous simply because more people pass through them.
 
 ## Our Solution
-We combine NYPD subway complaint data with MTA ridership and daily weather to:
+We combine NYPD subway complaint data with MTA ridership and daily weather to (Staten Island is excluded because
+it is served by the Staten Island Railway, not the NYC Subway):
 1. Compare stations fairly using **incidents per 100,000 riders**, by time of day.
 2. Predict **daily subway incidents per borough** from weather, calendar, and ridership.
 3. Show higher-risk stations that are **far from homeless drop-in centers**, to help plan outreach.
@@ -36,7 +37,8 @@ We combine NYPD subway complaint data with MTA ridership and daily weather to:
 ## Method
 1. **Data** (`notebooks/01_data_download_cleaning.ipynb`): downloads only the rows we need through the Socrata API,
    cleans dates, boroughs, and coordinates, builds a full borough-by-day table (including zero-incident days),
-   and matches each incident to the nearest station within 300 m.
+   and matches each incident to the nearest station within 300 m. Station ridership by hour is estimated
+   from 10 sample weeks scaled to real borough totals, because the full query times out on the MTA server.
 2. **EDA** (`notebooks/02_eda.ipynb`): patterns by hour, weekday, month, weather, and borough, comparing raw
    counts with per-rider rates. Training period only.
 3. **Model** (`notebooks/03_model.ipynb`): compares a baseline, Poisson regression, random forest, and gradient
@@ -44,8 +46,45 @@ We combine NYPD subway complaint data with MTA ridership and daily weather to:
    by borough and an interpretable rate model (rate ratios for temperature, rain, snow, holidays).
 4. **App** (`app/app.py`): Streamlit dashboard with the station map, service gap table, and model results.
 
-## Results
-_To be added after running the notebooks: key charts from `images/`, test MAE vs baseline, main rate ratios._
+## Key Findings (May 2023 to Sep 2026, 93,925 subway complaints)
+
+**1. Most of the growth in subway "crime" is enforcement, not harm to riders.**
+Enforcement complaints (mostly fare evasion, plus administrative code, drugs, weapons) rose from 19,181 in 2024
+to 27,566 in 2025, while crimes against riders (assault, robbery, larceny, harassment, sex crimes) went from
+6,683 to 6,256. We therefore use **crimes against riders** as our safety measure.
+
+![Enforcement vs crimes against riders](images/00_enforcement_vs_rider_crimes.png)
+
+**2. Late night is by far the riskiest time per rider.**
+Late night (12am to 6am) has about 2.8 crimes against riders per 100,000 riders, roughly **9 times** the morning
+rush rate (0.32).
+
+![Time of day](images/06_time_of_day_rate.png)
+
+**3. The busiest stations are not the riskiest per rider.**
+Only 2 stations appear in both the top 12 by raw count and the top 12 by rate per rider. Times Sq has the most
+incidents, but Broadway Junction and 149 St-Grand Concourse have the highest rates per rider.
+
+![Stations: raw count vs per rider](images/05_stations_raw_vs_rate.png)
+
+**4. Fewer riders, higher risk per rider.** Compared with Monday, the rate per rider is about 45% higher on
+Saturday and 68% higher on Sunday, and 40% higher on federal holidays. Each inch of rain raises it about 11% and
+each inch of snow about 8%. Temperature had no significant effect. These are the times when stations are
+emptier, which matches the urban planning idea of "eyes on the street": fewer people around means less
+natural supervision.
+
+**5. The Bronx has the highest rate per rider** (about 1.0 per 100,000 riders, vs 0.43 in Manhattan), even though
+Manhattan has the most incidents.
+
+**6. Prediction model: honest result.** On 2026 data the model was never trained on, a simple borough and weekday
+average (MAE 1.96 incidents per borough-day) was as accurate as Poisson regression (1.99), random forest (2.04),
+and gradient boosting (2.06). A perfect model would still have an error of about 1.63 because daily counts are
+small and random. Our models are close to that floor, so the main value is explaining **how conditions change
+the rate per rider**, not exact daily forecasts. The model under-predicts the Bronx the most, which we report
+as a fairness concern.
+
+**7. Support services.** NYC lists only 8 homeless drop-in centers. Several higher-risk terminal stations,
+such as Coney Island-Stillwell Av, Far Rockaway-Mott Av, and Wakefield-241 St, are 10 or more km from the nearest one.
 
 ## Ethics and Limitations
 1. NYPD complaints only include **reported** incidents, and places with more police presence may record more.
