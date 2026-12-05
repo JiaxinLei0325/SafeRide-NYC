@@ -22,6 +22,7 @@ import {
   Globe,
   Flag,
   LocateFixed,
+  Navigation,
 } from "lucide-react";
 import type {
   Filters,
@@ -58,6 +59,9 @@ import {
   getPosition,
   nearestStation,
   formatDistance,
+  shouldSwitch,
+  watchPosition,
+  distanceKm,
   type RiskTable,
 } from "./lib/risk";
 import ReportModal from "./components/ReportModal";
@@ -87,7 +91,8 @@ function Explorer() {
   const { t, lang, setLang } = useLang();
   const [risk, setRisk] = useState<RiskTable | null>(null),
     [openReport, setOpenReport] = useState(false),
-    [locating, setLocating] = useState(false);
+    [locating, setLocating] = useState(false),
+    [following, setFollowing] = useState(false);
   const [geo, setGeo] = useState<Geography>(blank),
     [loading, setLoading] = useState(true),
     [rows, setRows] = useState<Row[]>([]),
@@ -217,6 +222,46 @@ function Explorer() {
       setMessage(t("locateDenied"));
     }
     setLocating(false);
+  }
+  // Live mode: keep watching the device location and open the nearest station whenever it changes.
+  const followRef = useRef<{ id: string | null; km: number | null }>({ id: null, km: null });
+  const stationsRef = useRef(geo.stations);
+  stationsRef.current = geo.stations;
+  const tRef = useRef(t);
+  tRef.current = t;
+  useEffect(() => {
+    if (!following) return;
+    followRef.current = { id: null, km: null };
+    setMessage(tRef.current("followOn"));
+    const stop = watchPosition(
+      (pos) => {
+        const n = nearestStation(stationsRef.current, pos.coords.latitude, pos.coords.longitude);
+        if (!n) return;
+        const curId = followRef.current.id;
+        const cur = curId ? stationsRef.current.find((s) => s.id === curId) : undefined;
+        const curKm = cur ? distanceKm(pos.coords.latitude, pos.coords.longitude, cur.lat, cur.lng) : null;
+        if (!shouldSwitch(curKm, n.km, curId === n.station.id)) return;
+        followRef.current = { id: n.station.id, km: n.km };
+        setFilters((f) => ({ ...f, query: "" }));
+        setSelected(n.station);
+        setScreen("map");
+        setMessage(tRef.current("followSwitched", { name: n.station.name, dist: formatDistance(n.km) }));
+      },
+      (e) => {
+        // A lost GPS fix (tunnel, timeout) is normal underground: keep watching. Stop only if access is refused.
+        const code = (e as GeolocationPositionError | undefined)?.code;
+        if (code === 2 || code === 3) return;
+        setFollowing(false);
+        setMessage(tRef.current("locateDenied"));
+      },
+    );
+    return stop;
+  }, [following]);
+  function toggleFollow() {
+    if (following) {
+      setFollowing(false);
+      setMessage(t("followOff"));
+    } else setFollowing(true);
   }
   function resetAll() {
     setFilters(initial);
@@ -396,6 +441,15 @@ function Explorer() {
                   onClick={locateMe}
                 >
                   <LocateFixed size={19} />
+                </button>
+                <button
+                  className={following ? "follow-trigger active" : "follow-trigger"}
+                  aria-label={t("follow")}
+                  aria-pressed={following}
+                  title={t("follow")}
+                  onClick={toggleFollow}
+                >
+                  <Navigation size={18} />
                 </button>
                 <button
                   className={
@@ -611,6 +665,7 @@ function Explorer() {
                   rows={stationRows}
                   model={mode === "demo" ? null : model}
                   risk={mode === "demo" ? null : risk}
+                  live={following}
                   onClose={() => setSelected(null)}
                 />
               )}

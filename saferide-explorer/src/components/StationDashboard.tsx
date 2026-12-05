@@ -13,12 +13,14 @@ export default function StationDashboard({
   rows,
   model,
   risk,
+  live = false,
   onClose,
 }: {
   station: Station;
   rows: Row[];
   model: Model | null;
   risk: RiskTable | null;
+  live?: boolean;
   onClose: () => void;
 }) {
   const { t } = useLang();
@@ -87,7 +89,7 @@ export default function StationDashboard({
         </p>
       </div>
       <div className="dashboard-scroll">
-        <RiskNow stationId={station.id} table={risk} />
+        <RiskNow stationId={station.id} table={risk} live={live} />
         <div className="status-label">
           {rows.length ? "Observations available" : "Research data pending"}
         </div>

@@ -2933,6 +2933,22 @@ th {
 .locate-trigger:disabled {
   opacity: 0.5;
 }
+.follow-trigger {
+  color: #1157d5;
+}
+.follow-trigger.active {
+  background: #1157d5;
+  color: #fff;
+  border-radius: 8px;
+  animation: follow-pulse 2s ease-in-out infinite;
+}
+@keyframes follow-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(17, 87, 213, 0.35); }
+  50% { box-shadow: 0 0 0 5px rgba(17, 87, 213, 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .follow-trigger.active { animation: none; }
+}
 
 /* ---------- Risk card ---------- */
 .risk-card {
@@ -3003,6 +3019,46 @@ th {
   color: #36495e;
   margin: 0;
 }
+.risk-live {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #1157d5;
+  margin: 2px 0 6px;
+}
+.risk-crowd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.76rem;
+  color: #36495e;
+  margin: 8px 0 0;
+}
+.crowd-tag {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #eef2f7;
+  color: #36495e;
+}
+.crowd-quiet .crowd-tag {
+  background: #fff1e0;
+  color: #8a4b00;
+}
+.crowd-busy .crowd-tag {
+  background: #e6efff;
+  color: #1d4fa8;
+}
+[data-theme="dark"] .risk-crowd { color: #c4cfdc; }
+[data-theme="dark"] .crowd-tag { background: #26303d; color: #c4cfdc; }
+[data-theme="dark"] .crowd-quiet .crowd-tag { background: #3d2a12; color: #ffc98a; }
+[data-theme="dark"] .crowd-busy .crowd-tag { background: #1b2c4a; color: #a9c6ff; }
+[data-theme="dark"] .risk-live, [data-theme="dark"] .follow-trigger { color: #8fb4ff; }
+[data-theme="dark"] .follow-trigger.active { background: #3a6fe0; color: #fff; }
 .risk-safest {
   display: flex;
   align-items: center;
