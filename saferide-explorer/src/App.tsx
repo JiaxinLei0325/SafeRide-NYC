@@ -799,6 +799,54 @@ function Explorer() {
                 harmed.
               </p>
             </section>
+            <section className="data-section method-section">
+              <h3>How we built SafeRide</h3>
+              <h4>1. The data</h4>
+              <ul>
+                <li>
+                  <strong>NYPD complaints</strong> (<a href="https://data.cityofnewyork.us/Public-Safety/NYPD-Complaint-Data-Historic/qgea-i56i" target="_blank" rel="noreferrer">Historic</a> and <a href="https://data.cityofnewyork.us/Public-Safety/NYPD-Complaint-Data-Current-Year-To-Date-/5uac-w243" target="_blank" rel="noreferrer">Year to Date</a>, NYC Open Data): every complaint whose premises is the subway, May 2023 to Sep 2026. 93,925 records.
+                </li>
+                <li>
+                  <strong>MTA Subway Hourly Ridership</strong> (<a href="https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-2020-2024/wujg-7c2s" target="_blank" rel="noreferrer">2020 to 2024</a> and <a href="https://data.ny.gov/Transportation/MTA-Subway-Hourly-Ridership-Beginning-2025/5wq4-mkjj" target="_blank" rel="noreferrer">2025 onward</a>, NY State Open Data): how many people enter each station each hour.
+                </li>
+                <li>
+                  <strong>MTA Subway Stations</strong> (NY State Open Data): location, borough and lines of each station.
+                </li>
+                <li>
+                  <strong>Homeless Drop-In Centers</strong> (<a href="https://data.cityofnewyork.us/Social-Services/Directory-of-Homeless-Drop-In-Centers/bmxf-3rd4" target="_blank" rel="noreferrer">NYC Open Data</a>): tested as a model feature. It did not improve predictions, so we left it out.
+                </li>
+              </ul>
+              <h4>2. Cleaning and merging</h4>
+              <ul>
+                <li>We split complaints into <strong>crimes against riders</strong> (assault, robbery, larceny, harassment, sex crimes and other offenses against people) and <strong>enforcement</strong> (fare evasion and similar). Only crimes against riders count as risk, because enforcement mostly shows where police are active.</li>
+                <li>NYPD records have coordinates, not station names, so we matched each complaint to the nearest station within 300 m.</li>
+                <li>We estimated riders for each station and hour from 10 sample weeks, scaled to the real daily borough totals.</li>
+                <li>We joined the two by station, time of day (five periods) and weekday or weekend: 426 stations × 5 × 2 = 4,260 cells. Each cell has a crime count and a rider count, so risk = crimes per 100,000 riders.</li>
+                <li>Staten Island is not in the ridership data, so it is left out.</li>
+              </ul>
+              <h4>3. The model</h4>
+              <ul>
+                <li><strong>Gradient boosting with a Poisson loss</strong> (scikit-learn). It predicts crimes against riders per 100,000 riders for each cell, weighted by riders so busy cells count more.</li>
+                <li>Inputs: time of day, weekday or weekend, station ridership, location, borough, number of lines and which lines.</li>
+                <li>We picked it over a historical average and a Poisson regression on 2025 data, retrained it on May 2023 to Dec 2025, and tested it once on Jan to Sep 2026.</li>
+                <li>Shuffling each input shows what matters most: time of day, by far, then location, weekday or weekend and ridership.</li>
+              </ul>
+              <h4>4. What we found</h4>
+              <ul>
+                <li>From 2024 to 2025, enforcement complaints rose 44% while crimes against riders fell 6%.</li>
+                <li>Late at night (12 to 6 AM), each rider's risk is about 9 times the morning rush.</li>
+                <li>The quietest stations are about twice as risky per rider as the busiest.</li>
+                <li>The Bronx has 2.3 times Manhattan's crimes against riders per rider, but 5.6 times its enforcement.</li>
+                <li>On 2026 data the model predicted 4,951 crimes against riders vs 5,131 actual (within 4%). The 10% of station-times it flagged held 0.7% of riders but 9.3% of crimes. It under-predicts the Bronx by 36%.</li>
+              </ul>
+              <h4>5. From findings to the app</h4>
+              <ul>
+                <li><strong>Risk depends on time and place</strong> → the risk card shows each station's predicted risk right now and its safest time, and live mode updates it as you move.</li>
+                <li><strong>Quiet hours and evening rides are riskiest</strong> → CUNY Commute rates every trip in a student's weekly schedule and suggests safer class times.</li>
+                <li><strong>Counts mislead; risk per rider does not</strong> → every level compares crimes per rider, never raw totals.</li>
+                <li><strong>Reports are incomplete, and language is a barrier</strong> → riders can write a report in any language, get it in English, and text it to 911 or file it with NYPD Online or 311.</li>
+              </ul>
+            </section>
             <section className="data-section">
               <h3>What these numbers mean</h3>
               <p>
@@ -819,8 +867,9 @@ function Explorer() {
               <p>
                 Reports are not a complete record of all events. Differences in
                 reporting, station usage, coverage, and data linkage affect
-                comparisons. Historical reported rates are not individual
-                passenger risk, forecasts, or safety classifications.
+                comparisons. Risk levels are predictions for a station and time
+                of day, not for any one person, and they are not a promise that
+                a trip is safe.
               </p>
             </section>
             <section className="data-section">
