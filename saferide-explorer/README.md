@@ -1,6 +1,8 @@
 # SafeRide Explorer
 
-A React + TypeScript subway research application for **Bing Chilling**, Fall 2026 CUNY AI Innovation Challenge, AI Data Science track, CUNY Housing & Urban Communities.
+A React + TypeScript subway research application for **Bing Chilling**, Fall 2026 CUNY AI Innovation Challenge, AI Data Science track, CUNY Justice, Policy & Equity.
+
+**Research data bundled:** `public/data/station_daily.csv` (crimes against riders per station per day, May 2023 to Sep 2026, with estimated station entries), `community_services.csv` (8 homeless drop-in centers, NYC Open Data), and `model_results.json` (station risk model tested on 2026). Station entries are estimated: each station's share of its borough's riders (from 10 MTA sample weeks) times real daily borough ridership. The map color scale tops out at the 95th percentile so one extreme station does not wash out the rest.
 
 ## Launch
 
