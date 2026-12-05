@@ -3,6 +3,7 @@ import { motion } from "framer-motion";
 import { ChevronDown, ChevronUp, MapPin } from "lucide-react";
 import { TransitSignature, spring } from "./Motion";
 import { storedPreference, savePreference } from "./Theme";
+import { useLang } from "../lib/i18n";
 
 export default function IntroCard({
   borough,
@@ -11,6 +12,7 @@ export default function IntroCard({
   borough: string;
   onBorough: (value: string) => void;
 }) {
+  const { t } = useLang();
   const [collapsed, setCollapsed] = useState(
     () => storedPreference("saferide-intro-collapsed", "false") === "true",
   );
@@ -54,22 +56,22 @@ export default function IntroCard({
           </button>
           <div id={contentId} className="intro-content">
             <TransitSignature />
-            <span className="eyebrow">A DIFFERENT VIEW OF YOUR CITY</span>
+            <span className="eyebrow">{t("introEyebrow")}</span>
             <h1>
-              Every station.
+              {t("introTitle1")}
               <br />
-              <span>A closer look.</span>
+              <span>{t("introTitle2")}</span>
             </h1>
             <p>
-              Follow the network. Find your station.
+              {t("introBody1")}
               <br />
-              Explore the data behind the daily ride.
+              {t("introBody2")}
             </p>
             <div className="intro-hint">
               <span className="intro-icon">
                 <MapPin size={18} />
               </span>
-              <small>Select a station to get started</small>
+              <small>{t("introHint")}</small>
             </div>
             <div className="borough-chips" aria-label="Quick borough filters">
               {["Manhattan", "Brooklyn", "Queens"].map((b) => (

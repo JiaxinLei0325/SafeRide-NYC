@@ -19,6 +19,9 @@ import {
   MapPin,
   Moon,
   Sun,
+  Globe,
+  Flag,
+  LocateFixed,
 } from "lucide-react";
 import type {
   Filters,
@@ -48,6 +51,9 @@ import type { Layer } from "./components/SubwayMap";
 import StationDashboard from "./components/StationDashboard";
 import IntroCard from "./components/IntroCard";
 import { ThemeProvider, useTheme } from "./components/Theme";
+import { LangProvider, LANGS, useLang, type Lang } from "./lib/i18n";
+import { parseRisk, getPosition, nearestStation, formatDistance, type RiskTable } from "./lib/risk";
+import ReportModal from "./components/ReportModal";
 import {
   Empty,
   ModelPanel,
@@ -71,6 +77,10 @@ const blank: Geography = {
 const isShowcase = location.pathname.replace(/\/$/, "").endsWith("/showcase");
 function Explorer() {
   const { theme, toggleTheme } = useTheme();
+  const { t, lang, setLang } = useLang();
+  const [risk, setRisk] = useState<RiskTable | null>(null),
+    [openReport, setOpenReport] = useState(false),
+    [locating, setLocating] = useState(false);
   const [geo, setGeo] = useState<Geography>(blank),
     [loading, setLoading] = useState(true),
     [rows, setRows] = useState<Row[]>([]),
@@ -122,6 +132,13 @@ function Explorer() {
           setMessage((e as Error).message);
       }
       try {
+        const table = parseRisk(await localText("risk_levels.csv"));
+        if (!cancelled && table.size) setRisk(table);
+      } catch (e) {
+        if (!String(e).includes("not supplied") && !cancelled)
+          setMessage((e as Error).message);
+      }
+      try {
         const r = parseResources(await localText("community_services.csv"));
         if (!cancelled) setResources(r);
       } catch (e) {
@@ -168,6 +185,22 @@ function Explorer() {
     setSelected(s);
     setSearchFocus(false);
     setScreen("map");
+  }
+  async function locateMe() {
+    setLocating(true);
+    setMessage(t("locating"));
+    try {
+      const pos = await getPosition();
+      const n = nearestStation(geo.stations, pos.coords.latitude, pos.coords.longitude);
+      if (n) {
+        update("query", "");
+        selectStation(n.station);
+        setMessage(t("locateFound", { name: n.station.name, dist: formatDistance(n.km) }));
+      }
+    } catch {
+      setMessage(t("locateDenied"));
+    }
+    setLocating(false);
   }
   function resetAll() {
     setFilters(initial);
@@ -223,9 +256,9 @@ function Explorer() {
         </a>
         <nav className="desktop-nav">
           {[
-            ["map", "Explore", Map],
-            ["analysis", "Analysis", ChartNoAxesCombined],
-            ["about", "About", Info],
+            ["map", t("explore"), Map],
+            ["analysis", t("analysis"), ChartNoAxesCombined],
+            ["about", t("about"), Info],
           ].map(([id, label, Icon]) => (
             <button
               key={String(id)}
@@ -246,6 +279,28 @@ function Explorer() {
           ))}
         </nav>
         <div className="header-actions">
+          <label className="lang-select" title={t("language")}>
+            <Globe size={16} />
+            <select
+              aria-label={t("language")}
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Lang)}
+            >
+              {LANGS.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button
+            className="report-button"
+            onClick={() => setOpenReport(true)}
+            aria-label={t("report")}
+          >
+            <Flag size={16} />
+            <span>{t("report")}</span>
+          </button>
           <button
             className="theme-toggle"
             onClick={toggleTheme}
@@ -263,17 +318,17 @@ function Explorer() {
             onClick={() => setOpenData(true)}
           >
             <Database size={16} />
-            <span>Data & sources</span>
+            <span>{t("dataSources")}</span>
           </button>
         </div>
       </motion.header>
       <div className={"mode-banner " + (mode === "demo" ? "demo-banner" : "")}>
         <span>
           {mode === "demo"
-            ? "FICTIONAL DEMONSTRATION"
+            ? t("bannerDemo")
             : mode === "research"
-              ? "RESEARCH DATA LOADED"
-              : "GEOGRAPHY READY · RESEARCH PENDING"}
+              ? t("bannerResearch")
+              : t("bannerNone")}
         </span>
         <p>
           {mode === "demo"
@@ -283,7 +338,7 @@ function Explorer() {
               : "Explore the network. Research statistics will appear when supplied."}
         </p>
         <button onClick={() => setOpenData(true)}>
-          View details <Info size={13} />
+          {t("viewDetails")} <Info size={13} />
         </button>
       </div>
       <AnimatePresence mode="wait" initial={false}>
@@ -299,7 +354,7 @@ function Explorer() {
                 <Search size={20} />
                 <input
                   aria-label="Search stations or subway routes"
-                  placeholder="Where would you like to explore?"
+                  placeholder={t("searchPlaceholder")}
                   value={filters.query}
                   onFocus={() => setSearchFocus(true)}
                   onKeyDown={(e) => {
@@ -317,6 +372,15 @@ function Explorer() {
                     <X size={17} />
                   </button>
                 )}
+                <button
+                  className="locate-trigger"
+                  aria-label={t("locate")}
+                  title={t("locate")}
+                  disabled={locating}
+                  onClick={locateMe}
+                >
+                  <LocateFixed size={19} />
+                </button>
                 <button
                   className={
                     openFilters ? "filter-trigger active" : "filter-trigger"
@@ -426,9 +490,9 @@ function Explorer() {
               <div className="search-caption">
                 <span className="live-dot" />
                 {loading
-                  ? "Loading official geography…"
-                  : `${stations.length} station complexes`}
-                <span>Official MTA geography</span>
+                  ? t("loadingGeo")
+                  : t("stationComplexes", { n: stations.length })}
+                <span>{t("officialGeo")}</span>
               </div>
             </motion.div>
             <SubwayMap
@@ -450,21 +514,21 @@ function Explorer() {
             >
               <label>
                 <Layers size={17} />
-                <span>Map layer</span>
+                <span>{t("mapLayer")}</span>
                 <select
                   aria-label="Map visualization layer"
                   value={layer}
                   onChange={(e) => setLayer(e.target.value as Layer)}
                 >
-                  <option value="network">Subway network</option>
+                  <option value="network">{t("layerNetwork")}</option>
                   <option value="incidents" disabled={stats.incidents === null}>
-                    Crimes against riders
+                    {t("layerIncidents")}
                   </option>
                   <option value="ridership" disabled={stats.ridership === null}>
-                    Est. ridership
+                    {t("layerRidership")}
                   </option>
                   <option value="rate" disabled={stats.rate === null}>
-                    Crimes per 1M entries
+                    {t("layerRate")}
                   </option>
                 </select>
               </label>
@@ -475,7 +539,7 @@ function Explorer() {
                   checked={showResources}
                   onChange={(e) => setShowResources(e.target.checked)}
                 />
-                Community resources{!resources.length && <small>Pending</small>}
+                {t("communityResources")}{!resources.length && <small>{t("pending")}</small>}
               </label>
             </motion.div>
             <AnimatePresence>
@@ -496,8 +560,8 @@ function Explorer() {
               {layer === "network" ? (
                 <>
                   <span className="legend-line" />
-                  Subway network <span className="legend-dot" />
-                  Station complex
+                  {t("layerNetwork")} <span className="legend-dot" />
+                  {t("stationComplex")}
                 </>
               ) : (
                 <>
@@ -529,6 +593,7 @@ function Explorer() {
                   station={selected}
                   rows={stationRows}
                   model={mode === "demo" ? null : model}
+                  risk={mode === "demo" ? null : risk}
                   onClose={() => setSelected(null)}
                 />
               )}
@@ -734,9 +799,9 @@ function Explorer() {
       </AnimatePresence>
       <footer className="bottom-nav">
         {[
-          ["map", "Explore", Map],
-          ["analysis", "Analysis", ChartNoAxesCombined],
-          ["about", "About", Info],
+          ["map", t("explore"), Map],
+          ["analysis", t("analysis"), ChartNoAxesCombined],
+          ["about", t("about"), Info],
         ].map(([id, label, Icon]) => (
           <button
             key={String(id)}
@@ -901,12 +966,22 @@ function Explorer() {
           </motion.div>
         )}
       </AnimatePresence>
+      <AnimatePresence>
+        {openReport && (
+          <ReportModal
+            stations={geo.stations}
+            initialStation={selected}
+            onClose={() => setOpenReport(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
 export default function App() {
   return (
     <ThemeProvider>
+      <LangProvider>
       <MotionConfig reducedMotion="user">
         {isShowcase ? (
           <div className="showcase">
@@ -975,6 +1050,7 @@ export default function App() {
           <Explorer />
         )}
       </MotionConfig>
+      </LangProvider>
     </ThemeProvider>
   );
 }

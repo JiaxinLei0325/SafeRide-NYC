@@ -188,3 +188,10 @@ Use the moon/sun button in the app header to switch between white and dark theme
 The map introduction (“Every station. A closer look.”) has a minimize chevron. It retracts into a small **Explore NYC** pill; press that pill to restore it. This works in the phone showcase, actual mobile view, and desktop explorer. Theme and intro-card choices are saved locally across reloads. If an embedding policy blocks local storage, both controls still work for the current session.
 
 Verified in Safari: minimize and restore actions with compact phone layout, dark-theme rendering including the geographic map, and both preferences persisting across reloads. Actual smartphone testing remains recommended.
+
+## New features (Dec 5)
+
+- **Risk right now:** each station dashboard shows the station model's predicted risk level (low, moderate, high, very high) for the current New York time window and weekday/weekend, its multiple of the citywide average per rider, its percentile, and the lowest-risk time at that station. Riders can check other times. Data: `public/data/risk_levels.csv`, made from the 04 station model (gradient boosting, trained May 2023 to Dec 2025, tested on 2026).
+- **Find my nearest station:** the locate button in the search bar uses the browser's location (GPS) and opens the closest station. Browsers usually block location inside an embedded frame, so use "Expand app" from Google Sites to use it. Manual search still works.
+- **Report form:** location (station list or GPS), date and time, category (theft, sexual harassment, robbery, assault/violence, other), and a description in any language. The app creates an English report, translating with the browser's built-in, on-device Translator API when available (recent desktop Chrome) and keeping the original text otherwise. **Nothing is sent to the NYPD**; the report is saved only on the user's device and links to 911, NYPD's how-to-report page, NYPD Online Reporting, and NYC 311.
+- **Languages:** English, 中文, 한국어, Español from the language menu in the header (remembered on the device).
