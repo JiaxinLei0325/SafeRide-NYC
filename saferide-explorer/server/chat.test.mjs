@@ -169,6 +169,7 @@ describe("OpenAI boundary and response checks", () => {
     expect(payload.store).toBe(false);
     expect(payload.max_output_tokens).toBe(1000);
     expect(payload.text.format.strict).toBe(true);
+    expect(payload.text.format.schema.properties.fact_ids.maxItems).toBe(4);
     expect(payload.input[0].role).toBe("developer");
     expect(payload.input[0].content).toContain("test-snapshot");
     expect(result.facts[0].text).toContain("Estimated subway entries: 9,100");
@@ -319,4 +320,42 @@ it("runs the complete HTTP request path with mocked OpenAI and rejects oversized
     body: JSON.stringify({ text: "a".repeat(21000) }),
   });
   expect(large.status).toBe(413);
+});
+
+it("accepts exact cited research numbers, including thousands formatting, but rejects uncited figures", async () => {
+  const value = {
+    ...answer,
+    answer:
+      "The selected station has 10 reported crimes and 9100 estimated entries.",
+    fact_ids: ["primary_counts"],
+  };
+  const chat = service({ fetchImpl: async () => upstream(value) });
+  expect((await chat.ask(body)).answer).toBe(value.answer);
+  await expect(
+    service({
+      fetchImpl: async () => upstream({ ...value, fact_ids: ["methodology"] }),
+    }).ask(body),
+  ).rejects.toMatchObject({ code: "ungrounded_response" });
+  await expect(
+    service({
+      fetchImpl: async () =>
+        upstream({
+          ...value,
+          answer: "The reported rate is 1098.9.",
+          fact_ids: ["primary_counts"],
+        }),
+    }).ask(body),
+  ).rejects.toMatchObject({ code: "ungrounded_response" });
+  expect(
+    (
+      await service({
+        fetchImpl: async () =>
+          upstream({
+            ...value,
+            answer: "The reported rate is 1098.9.",
+            fact_ids: ["primary_rate"],
+          }),
+      }).ask(body)
+    ).facts[0].id,
+  ).toBe("primary_rate");
 });

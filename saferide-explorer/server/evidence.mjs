@@ -206,7 +206,7 @@ export function buildEvidence(data, request) {
     {
       id: "primary_rate",
       label: "Pooled reported incident rate",
-      text: `${scope}: ${fmt(primarySummary.incidents_per_million)} reported incidents per million estimated entries. Uses only paired station-day observations; individual daily rates are never averaged.`,
+      text: `${scope}: ${fmt(primarySummary.incidents_per_million)} reported incidents per million (1,000,000) estimated entries. Uses only paired station-day observations; individual daily rates are never averaged.`,
       source: "station_daily.csv",
     },
     {
@@ -218,7 +218,7 @@ export function buildEvidence(data, request) {
     {
       id: "methodology",
       label: "Research definitions and limitations",
-      text: "The bundled research measures reported crimes against riders, excluding enforcement offenses. Station entries are estimates from ten sampled MTA weeks scaled to real daily borough totals. Recorded complaints are incomplete, correlations are not causes, and reported rates are not individual passenger risk or live safety predictions.",
+      text: "The bundled research measures reported crimes against riders, excluding enforcement offenses. Station entries are estimates from 10 sampled MTA weeks scaled to real daily borough totals. Recorded complaints are incomplete, correlations are not causes, and reported rates are not individual passenger risk or live safety predictions.",
       source: "Team research methodology",
     },
     {
@@ -272,7 +272,7 @@ export function buildEvidence(data, request) {
       text: `${applicableModel.model_name}. ${applicableModel.explanation_method}. Evaluation: ${applicableModel.evaluation_period}. Sample size: ${applicableModel.sample_size}. Metrics: ${Object.entries(
         applicableModel.metrics,
       )
-        .map(([k, v]) => `${k}: ${fmt(v)}`)
+        .map(([k, v]) => `${k}: ${v}`)
         .join("; ")}. Limitations: ${applicableModel.limitations.join(" ")}`,
       source: "model_results.json",
     });
