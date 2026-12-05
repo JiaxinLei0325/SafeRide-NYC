@@ -3114,6 +3114,12 @@ th {
 .report-modal h2 {
   font-size: 1.55rem;
 }
+.report-links a.report-text911 {
+  background: #c42f2f;
+  border-color: #c42f2f;
+  color: #fff !important;
+  font-weight: 600;
+}
 .report-emergency {
   display: flex;
   align-items: center;
