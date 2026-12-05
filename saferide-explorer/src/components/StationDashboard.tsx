@@ -4,18 +4,24 @@ import { X, MapPin, ChevronUp, ChevronDown } from "lucide-react";
 import type { Station, Row, Model } from "../types/data";
 import { RouteBadges } from "./SubwayMap";
 import { Stats, Trend, Patterns, ModelPanel } from "./DataCharts";
+import RiskNow from "./RiskNow";
+import type { RiskTable } from "../lib/risk";
+import { useLang } from "../lib/i18n";
 import { spring } from "./Motion";
 export default function StationDashboard({
   station,
   rows,
   model,
+  risk,
   onClose,
 }: {
   station: Station;
   rows: Row[];
   model: Model | null;
+  risk: RiskTable | null;
   onClose: () => void;
 }) {
+  const { t } = useLang();
   const [size, setSize] = useState<"collapsed" | "medium" | "expanded">(
     "medium",
   );
@@ -65,7 +71,7 @@ export default function StationDashboard({
         </button>
       </motion.div>
       <div className="dashboard-header">
-        <div className="eyebrow">STATION EXPLORER</div>
+        <div className="eyebrow">{t("stationExplorer")}</div>
         <button
           className="icon-button close"
           onClick={onClose}
@@ -81,6 +87,7 @@ export default function StationDashboard({
         </p>
       </div>
       <div className="dashboard-scroll">
+        <RiskNow stationId={station.id} table={risk} />
         <div className="status-label">
           {rows.length ? "Observations available" : "Research data pending"}
         </div>
@@ -89,9 +96,7 @@ export default function StationDashboard({
         <Patterns rows={rows} />
         <ModelPanel model={model} stationId={station.id} />
         <p className="research-note">
-          Reported incident rates describe historical reports per subway entry.
-          They do not estimate individual passenger risk or label a station as
-          safe or dangerous.
+          {t("researchNote")}
         </p>
       </div>
     </motion.aside>
