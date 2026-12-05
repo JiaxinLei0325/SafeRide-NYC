@@ -1,0 +1,22 @@
+{
+  "retrieved_date": "2026-12-05",
+  "coordinate_system": "WGS84 / EPSG:4326",
+  "modified": false,
+  "sources": [
+    {
+      "file": "stations.csv",
+      "url": "https://data.ny.gov/resource/5f5g-n3cz.csv?$limit=1000",
+      "sha256": "9d8398b8a805400d6b0530b0d418851119dca16b399ad250893a5d7a990f4a9e"
+    },
+    {
+      "file": "subway_lines.geojson",
+      "url": "https://data.ny.gov/resource/s692-irgq.geojson?$limit=5000",
+      "sha256": "76c741a558f1e9844d04f68f55c126e7fa106cba3e38cdc4e60cd135b78973a4"
+    },
+    {
+      "file": "boroughs.geojson",
+      "url": "https://data.cityofnewyork.us/api/v3/views/gthc-hcne/query.geojson?accessType=DOWNLOAD",
+      "sha256": "9677a5c0e497105e4375e7253d157a9027134514ac92bcfca207e4c55631519b"
+    }
+  ]
+}

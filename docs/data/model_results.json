@@ -1,0 +1,65 @@
+{
+  "model_name": "Gradient boosting (Poisson loss): crimes against riders per station x time of day x weekday/weekend",
+  "explanation_method": "Permutation importance (scikit-learn), increase in Poisson deviance on 2026 test data when a feature is shuffled",
+  "evaluation_period": "2026-01-01 to 2026-09-30 (trained on 2023-05-01 to 2025-12-31)",
+  "sample_size": 4260,
+  "scope": "global",
+  "features": [
+    {
+      "name": "Time of day",
+      "importance": 1.07
+    },
+    {
+      "name": "Location (latitude)",
+      "importance": 0.1221
+    },
+    {
+      "name": "Weekday or weekend",
+      "importance": 0.0946
+    },
+    {
+      "name": "Location (longitude)",
+      "importance": 0.0917
+    },
+    {
+      "name": "Station ridership (size)",
+      "importance": 0.0871
+    },
+    {
+      "name": "Number of lines",
+      "importance": 0.0535
+    },
+    {
+      "name": "Borough",
+      "importance": 0.0509
+    },
+    {
+      "name": "Subway lines served (all line flags)",
+      "importance": 0.0262
+    }
+  ],
+  "metrics": {
+    "poisson_deviance": 1.3006,
+    "mae_per_cell": 0.8691,
+    "rank_correlation": 0.2011,
+    "predicted_total_2026": 4950.9,
+    "actual_total_2026": 5131.0,
+    "top10pct_share_of_riders": 0.0074,
+    "top10pct_share_of_crimes": 0.093,
+    "top10pct_risk_multiple": 12.55
+  },
+  "interpretation_notes": [
+    "Target: crimes against riders (assault, robbery, larceny, harassment, sex crimes). Enforcement offenses such as fare evasion are excluded because they reflect police activity.",
+    "The model predicts the rate per rider and multiplies by expected riders. It was selected on 2025 validation data, then retrained on May 2023 to Dec 2025 and tested once on 2026.",
+    "Importance = how much worse the 2026 predictions get when a feature is shuffled. Time of day matters most.",
+    "The 10% of station-times flagged as riskiest held under 1% of riders but about 9% of 2026 crimes against riders.",
+    "Distance to homeless drop-in centers was tested and did not improve the model, so it is not used."
+  ],
+  "limitations": [
+    "Recorded crimes only; reporting and police presence affect counts.",
+    "Station ridership by time of day is estimated from 10 sample weeks scaled to real borough totals.",
+    "Correlation, not causation.",
+    "The model under-predicted the Bronx by about 36% in 2026.",
+    "For trip planning and placing support services, not for directing police."
+  ]
+}
