@@ -227,3 +227,11 @@ it("indexes large observation sets without mixing station denominators", () => {
   expect(grouped.get("2")?.rate).toBe(20000);
   expect(grouped.size).toBe(2);
 });
+
+import { scaleCeiling } from "./data";
+it("caps map colors at the 95th percentile without changing observations", () => {
+  const values = [...Array.from({ length: 20 }, (_, i) => i + 1), 10000];
+  expect(scaleCeiling(values)).toBe(20);
+  expect(values.at(-1)).toBe(10000);
+  expect(scaleCeiling([null, 0, 0])).toBe(1);
+});

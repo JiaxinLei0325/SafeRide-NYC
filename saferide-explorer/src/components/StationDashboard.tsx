@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { X, MapPin, ChevronUp, ChevronDown } from "lucide-react";
 import type { Station, Row, Model } from "../types/data";
 import { RouteBadges } from "./SubwayMap";
-import { Stats, Trend, Patterns, Environment, ModelPanel } from "./DataCharts";
+import { Stats, Trend, Patterns, ModelPanel } from "./DataCharts";
 import { spring } from "./Motion";
 export default function StationDashboard({
   station,
@@ -87,7 +87,6 @@ export default function StationDashboard({
         <Stats rows={rows} />
         <Trend rows={rows} />
         <Patterns rows={rows} />
-        <Environment rows={rows} />
         <ModelPanel model={model} stationId={station.id} />
         <p className="research-note">
           Reported incident rates describe historical reports per subway entry.

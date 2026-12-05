@@ -1,6 +1,8 @@
 # SafeRide Explorer
 
-A React + TypeScript subway research application for **Bing Chilling**, Fall 2026 CUNY AI Innovation Challenge, AI Data Science track, CUNY Housing & Urban Communities.
+A React + TypeScript subway research application for **Bing Chilling**, Fall 2026 CUNY AI Innovation Challenge, AI Data Science track, CUNY Justice, Policy & Equity.
+
+**Research data bundled:** `public/data/station_daily.csv` (crimes against riders per station per day, May 2023 to Sep 2026, with estimated station entries), `community_services.csv` (8 homeless drop-in centers, NYC Open Data), and `model_results.json` (station risk model tested on 2026). Station entries are estimated: each station's share of its borough's riders (from 10 MTA sample weeks) times real daily borough ridership. The map color scale tops out at the 95th percentile so one extreme station does not wash out the rest.
 
 ## Launch
 
@@ -177,4 +179,4 @@ The white interface uses elevated translucent panels, sliding navigation indicat
 
 System reduced-motion preferences disable CSS entrance/decorative animations and Recharts animation; MotionConfig and map fly-to also respect that preference. Main content remains visible when browsers throttle background animation. Large research files are indexed by complex once per filtered observation set, and selecting a station reuses those summaries instead of repeatedly scanning the entire table.
 
-Visual refresh checks: production build, 17 automated data tests (including the grouped summary regression), Safari preview with team data, and desktop rendering. Native UI verification was limited by concurrent user interaction; actual phone swipes and reduced-motion behavior should still be checked on a device.
+Visual refresh checks: production build, 18 automated data tests (including the grouped summary regression), Safari preview with team data, and desktop rendering. Native UI verification was limited by concurrent user interaction; actual phone swipes and reduced-motion behavior should still be checked on a device.

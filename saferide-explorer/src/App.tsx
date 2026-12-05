@@ -29,6 +29,7 @@ import type {
 } from "./types/data";
 import {
   aggregate,
+  scaleCeiling,
   summarizeStations,
   demoRows,
   filterRows,
@@ -45,7 +46,6 @@ import type { Layer } from "./components/SubwayMap";
 import StationDashboard from "./components/StationDashboard";
 import {
   Empty,
-  Environment,
   ModelPanel,
   Patterns,
   Stats,
@@ -152,7 +152,7 @@ function Explorer() {
     () =>
       layer === "network"
         ? 0
-        : Math.max(...[...stationStats.values()].map((s) => s[layer] ?? 0), 0),
+        : scaleCeiling([...stationStats.values()].map((s) => s[layer])),
     [stationStats, layer],
   );
   function update<K extends keyof Filters>(key: K, value: Filters[K]) {
@@ -440,13 +440,13 @@ function Explorer() {
                 >
                   <option value="network">Subway network</option>
                   <option value="incidents" disabled={stats.incidents === null}>
-                    Reported incidents
+                    Crimes against riders
                   </option>
                   <option value="ridership" disabled={stats.ridership === null}>
-                    Ridership volume
+                    Est. ridership
                   </option>
                   <option value="rate" disabled={stats.rate === null}>
-                    Incidents per 1M entries
+                    Crimes per 1M entries
                   </option>
                 </select>
               </label>
@@ -526,8 +526,13 @@ function Explorer() {
                     0 –{" "}
                     {layerMax.toLocaleString(undefined, {
                       maximumFractionDigits: 2,
-                    })}{" "}
-                    {layer === "rate" ? "incidents / 1M entries" : layer}
+                    })}
+                    +{" "}
+                    {layer === "rate"
+                      ? "crimes against riders / 1M entries"
+                      : layer === "incidents"
+                        ? "crimes against riders"
+                        : "est. entries"}
                   </span>
                   <span className="legend-dot" />
                   No data
@@ -651,7 +656,7 @@ function Explorer() {
                 )}
               </section>
               <Patterns rows={visibleRows} />
-              <Environment rows={visibleRows} />
+
               <ModelPanel model={mode === "demo" ? null : model} />
             </div>
           </motion.main>
@@ -671,18 +676,31 @@ function Explorer() {
               <p>
                 Fall 2026 CUNY AI Innovation Challenge · AI Data Science
                 <br />
-                CUNY Housing & Urban Communities
+                CUNY Justice, Policy & Equity
               </p>
               <p>
-                SafeRide brings official subway geography together with
-                team-supplied historical reported incidents, ridership, weather
-                observations, and externally generated machine learning outputs.
+                SafeRide brings official subway geography together with NYPD
+                subway complaints for crimes against riders (assault, robbery,
+                larceny, harassment, sex crimes), estimated station ridership,
+                and machine learning results from our Python analysis.
+                Enforcement offenses such as fare evasion are excluded because
+                they mainly show where police are active, not where riders are
+                harmed.
               </p>
             </section>
             <section className="data-section">
               <h3>What these numbers mean</h3>
               <p>
-                Reported incidents per million entries = paired reported
+                <strong>Station entries are estimates.</strong> MTA publishes
+                ridership by station and hour, but summing every hour for 32
+                months timed out on the MTA server. We used 10 sample weeks (one
+                per season, 2023 to 2025) to find each station's share of its
+                borough's riders, then multiplied by the real daily borough
+                totals from MTA. Borough and citywide totals are real;
+                station-level entries are estimated.
+              </p>
+              <p>
+                Crimes against riders per million entries = paired reported
                 incidents ÷ paired entries × 1,000,000. Only records with both
                 fields contribute to this pooled rate. Counts shown separately
                 may cover more observations.
@@ -794,8 +812,9 @@ function Explorer() {
                 with good data.
               </h2>
               <p>
-                Official geography is bundled locally. Research statistics come only
-                from validated imports or clearly labeled fictional demonstrations.
+                Official geography is bundled locally. Research statistics come
+                only from validated imports or clearly labeled fictional
+                demonstrations.
               </p>
               <div className="source-row">
                 <Check size={19} />

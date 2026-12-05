@@ -14,7 +14,12 @@ import {
 } from "react-leaflet";
 import { Plus, Minus, LocateFixed } from "lucide-react";
 import type { Geography, Station, Resource } from "../types/data";
-import { aggregate, routeColors, serviceRoute } from "../lib/data";
+import {
+  aggregate,
+  scaleCeiling,
+  routeColors,
+  serviceRoute,
+} from "../lib/data";
 export type Layer = "network" | "incidents" | "ridership" | "rate";
 const beacon = divIcon({
   className: "selected-beacon",
@@ -110,7 +115,7 @@ export default function SubwayMap({
   const values = [...stats.values()]
     .map((s) => (layer === "network" ? null : s[layer]))
     .filter((n): n is number => n !== null);
-  const max = Math.max(...values, 1);
+  const max = scaleCeiling(values);
   const colors = ["#dbeafe", "#93c5fd", "#3b82f6", "#1d4ed8", "#172554"];
   return (
     <MapContainer
@@ -192,9 +197,9 @@ export default function SubwayMap({
                   {s.borough} · <RouteBadges routes={s.routes} />
                 </div>
                 <p>
-                  Reported incidents: {a.incidents ?? "Unavailable"}
+                  Crimes against riders: {a.incidents ?? "Unavailable"}
                   <br />
-                  Entries: {a.ridership?.toLocaleString() ?? "Unavailable"}
+                  Est. entries: {a.ridership?.toLocaleString() ?? "Unavailable"}
                   <br />
                   Incidents / million: {a.rate?.toFixed(2) ?? "Unavailable"}
                 </p>

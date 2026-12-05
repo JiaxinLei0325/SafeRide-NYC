@@ -37,8 +37,8 @@ export function Stats({ rows }: { rows: Row[] }) {
       <div className="stats-grid">
         {(
           [
-            ["Reported incidents", a.incidents],
-            ["Subway entries", a.ridership],
+            ["Crimes against riders", a.incidents],
+            ["Est. subway entries", a.ridership],
             ["Incidents / 1M entries", a.rate],
           ] as const
         ).map(([l, v]) => (
@@ -53,7 +53,9 @@ export function Stats({ rows }: { rows: Row[] }) {
                 ? "Awaiting research data"
                 : l === "Incidents / 1M entries"
                   ? "Pooled, paired observations"
-                  : "Available observations"}
+                  : l === "Est. subway entries"
+                    ? "Estimated from MTA ridership"
+                    : "Available observations"}
             </small>
           </div>
         ))}
@@ -100,8 +102,8 @@ export function Trend({ rows }: { rows: Row[] }) {
             {k === "rate"
               ? "Per 1M entries"
               : k === "incidents"
-                ? "Incidents"
-                : "Entries"}
+                ? "Crimes"
+                : "Est. entries"}
           </button>
         ))}
       </div>
@@ -189,8 +191,9 @@ export function Patterns({ rows }: { rows: Row[] }) {
         </Empty>
       )}
       <p className="muted">
-        Hourly and category distributions are unavailable in the provisional
-        daily schema.
+        Time-of-day results come from our hourly analysis: late-night reported
+        incident rates (12 to 6am) were about 9 times the morning rush rate. See
+        the charts on our project website.
       </p>
     </section>
   );

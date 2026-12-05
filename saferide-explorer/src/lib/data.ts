@@ -298,16 +298,25 @@ export function parseResources(text: string): Resource[] {
   });
 }
 export function demoRows(stations: Station[]): Row[] {
-  return stations
-    .slice(0, 24)
-    .flatMap((s, i) =>
-      Array.from({ length: 90 }, (_, d) => ({
-        station_complex_id: s.id,
-        date: new Date(Date.UTC(2026, 0, d + 1)).toISOString().slice(0, 10),
-        incidents: (i * 7 + d * 3) % 23 === 0 ? 1 : 0,
-        ridership: 1500 + ((i * 131 + d * 719) % 15000),
-        temperature: Math.round(2 + 9 * Math.sin(d / 14)),
-        precipitation: d % 5 === 0 ? 3 : 0,
-      })),
-    );
+  return stations.slice(0, 24).flatMap((s, i) =>
+    Array.from({ length: 90 }, (_, d) => ({
+      station_complex_id: s.id,
+      date: new Date(Date.UTC(2026, 0, d + 1)).toISOString().slice(0, 10),
+      incidents: (i * 7 + d * 3) % 23 === 0 ? 1 : 0,
+      ridership: 1500 + ((i * 131 + d * 719) % 15000),
+      temperature: Math.round(2 + 9 * Math.sin(d / 14)),
+      precipitation: d % 5 === 0 ? 3 : 0,
+    })),
+  );
+}
+
+/** Cap the sequential map scale at the 95th percentile while retaining exact tooltip values. */
+export function scaleCeiling(values: (number | null)[]) {
+  const sorted = values
+    .filter((n): n is number => n !== null && Number.isFinite(n))
+    .sort((a, b) => a - b);
+  if (!sorted.length) return 1;
+  const p =
+    sorted[Math.min(sorted.length - 1, Math.floor(0.95 * (sorted.length - 1)))];
+  return p > 0 ? p : Math.max(sorted[sorted.length - 1], 1);
 }
