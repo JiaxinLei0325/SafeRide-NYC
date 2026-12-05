@@ -114,3 +114,15 @@ app/         Streamlit dashboard
 data/processed/   small cleaned files created by notebook 01
 images/      charts saved by notebooks 02 and 03
 ```
+
+## SafeRide Explorer web application
+
+The React + TypeScript interactive subway explorer is in [`saferide-explorer/`](saferide-explorer/). It includes official MTA/NYC geography, station search and filters, research CSV/model imports, and an interactive phone showcase for embedding in Google Sites.
+
+```bash
+cd saferide-explorer
+npm ci
+npm run dev
+```
+
+Open `/showcase` for the phone presentation. See the [Explorer README](saferide-explorer/README.md) for research schemas, tests, builds, and deployment/embedding instructions. Research statistics remain pending until a compatible station-day dataset is supplied; existing borough-level outputs are not presented as station-level findings.
