@@ -122,8 +122,8 @@ export function Trend({ rows }: { rows: Row[] }) {
               <Tooltip />
               <Area
                 dataKey={measure}
-                stroke="#1157d5"
-                fill="#dbeafe"
+                stroke="var(--chart-accent)"
+                fill="var(--chart-fill)"
                 strokeWidth={2.5}
                 connectNulls={false}
                 animationDuration={700}
@@ -159,7 +159,7 @@ export function Patterns({ rows }: { rows: Row[] }) {
               <Tooltip />
               <Bar
                 dataKey="incidents"
-                fill="#3874dd"
+                fill="var(--chart-accent)"
                 radius={[5, 5, 0, 0]}
                 animationDuration={700}
                 isAnimationActive={!reduced}
@@ -292,7 +292,7 @@ export function ModelPanel({
               <Tooltip />
               <Bar
                 dataKey="importance"
-                fill="#1157d5"
+                fill="var(--chart-accent)"
                 animationDuration={700}
                 isAnimationActive={!reduced}
               />

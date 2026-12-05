@@ -17,6 +17,8 @@ import {
   Check,
   Smartphone,
   MapPin,
+  Moon,
+  Sun,
 } from "lucide-react";
 import type {
   Filters,
@@ -44,6 +46,8 @@ import {
 import SubwayMap from "./components/SubwayMap";
 import type { Layer } from "./components/SubwayMap";
 import StationDashboard from "./components/StationDashboard";
+import IntroCard from "./components/IntroCard";
+import { ThemeProvider, useTheme } from "./components/Theme";
 import {
   Empty,
   ModelPanel,
@@ -66,6 +70,7 @@ const blank: Geography = {
 };
 const isShowcase = location.pathname.replace(/\/$/, "").endsWith("/showcase");
 function Explorer() {
+  const { theme, toggleTheme } = useTheme();
   const [geo, setGeo] = useState<Geography>(blank),
     [loading, setLoading] = useState(true),
     [rows, setRows] = useState<Row[]>([]),
@@ -240,14 +245,27 @@ function Explorer() {
             </button>
           ))}
         </nav>
-        <button
-          aria-label="Data and sources"
-          className="data-button"
-          onClick={() => setOpenData(true)}
-        >
-          <Database size={16} />
-          <span>Data & sources</span>
-        </button>
+        <div className="header-actions">
+          <button
+            className="theme-toggle"
+            onClick={toggleTheme}
+            aria-label={
+              theme === "dark" ? "Switch to light mode" : "Switch to dark mode"
+            }
+            aria-pressed={theme === "dark"}
+            title={theme === "dark" ? "Light mode" : "Dark mode"}
+          >
+            {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+          </button>{" "}
+          <button
+            aria-label="Data and sources"
+            className="data-button"
+            onClick={() => setOpenData(true)}
+          >
+            <Database size={16} />
+            <span>Data & sources</span>
+          </button>
+        </div>
       </motion.header>
       <div className={"mode-banner " + (mode === "demo" ? "demo-banner" : "")}>
         <span>
@@ -462,49 +480,11 @@ function Explorer() {
             </motion.div>
             <AnimatePresence>
               {!selected && (
-                <motion.div
+                <IntroCard
                   key="intro"
-                  className="map-intro"
-                  initial={false}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 12, transition: { duration: 0.15 } }}
-                  transition={{ ...spring, delay: 0.16 }}
-                >
-                  <TransitSignature />
-                  <span className="eyebrow">A DIFFERENT VIEW OF YOUR CITY</span>
-                  <h1>
-                    Every station.
-                    <br />
-                    <span>A closer look.</span>
-                  </h1>
-                  <p>
-                    Follow the network. Find your station.
-                    <br />
-                    Explore the data behind the daily ride.
-                  </p>
-                  <div>
-                    <span className="intro-icon">
-                      <MapPin size={18} />
-                    </span>
-                    <small>Select a station to get started</small>
-                  </div>
-                  <div
-                    className="borough-chips"
-                    aria-label="Quick borough filters"
-                  >
-                    {["Manhattan", "Brooklyn", "Queens"].map((b) => (
-                      <button
-                        key={b}
-                        className={filters.borough === b ? "active" : ""}
-                        onClick={() =>
-                          update("borough", filters.borough === b ? "" : b)
-                        }
-                      >
-                        {b}
-                      </button>
-                    ))}
-                  </div>
-                </motion.div>
+                  borough={filters.borough}
+                  onBorough={(value) => update("borough", value)}
+                />
               )}
             </AnimatePresence>
             {geo.issues.length > 0 && (
@@ -926,69 +906,75 @@ function Explorer() {
 }
 export default function App() {
   return (
-    <MotionConfig reducedMotion="user">
-      {isShowcase ? (
-        <div className="showcase">
-          <motion.div
-            className="showcase-copy"
-            initial={false}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <span className="showcase-tag">
-              <span />
-              NEW YORK, THROUGH A NEW LENS
-            </span>
-            <TransitSignature />
-            <h1>
-              Your city.
-              <br />
-              <span>A closer look.</span>
-            </h1>
-            <p>
-              Every connection has a story. Explore the subway through official
-              geography and transparent urban research.
-            </p>
-            <a
-              href="./"
-              target="_blank"
-              rel="noreferrer"
-              className="primary-button"
+    <ThemeProvider>
+      <MotionConfig reducedMotion="user">
+        {isShowcase ? (
+          <div className="showcase">
+            <motion.div
+              className="showcase-copy"
+              initial={false}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
             >
-              <ExternalLink size={17} />
-              Expand app
-            </a>
-            <div className="showcase-facts">
-              <span>
-                <MapPin size={16} />
-                445 station complexes
+              <span className="showcase-tag">
+                <span />
+                NEW YORK, THROUGH A NEW LENS
               </span>
-              <span>
-                <Database size={16} />
-                Open research
+              <TransitSignature />
+              <h1>
+                Your city.
+                <br />
+                <span>A closer look.</span>
+              </h1>
+              <p>
+                Every connection has a story. Explore the subway through
+                official geography and transparent urban research.
+              </p>
+              <a
+                href="./"
+                target="_blank"
+                rel="noreferrer"
+                className="primary-button"
+              >
+                <ExternalLink size={17} />
+                Expand app
+              </a>
+              <div className="showcase-facts">
+                <span>
+                  <MapPin size={16} />
+                  445 station complexes
+                </span>
+                <span>
+                  <Database size={16} />
+                  Open research
+                </span>
+              </div>
+              <small>Bing Chilling · CUNY AI Innovation Challenge 2026</small>
+            </motion.div>
+            <motion.div
+              className="phone-stage"
+              initial={false}
+              animate={{ opacity: 1, y: 0, rotate: 0 }}
+              transition={{
+                duration: 1,
+                delay: 0.12,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+            >
+              <div className="phone-frame">
+                <div className="phone-camera" />
+                <Explorer />
+              </div>
+              <span className="showcase-caption">
+                <span />
+                REAL APP. GO AHEAD, EXPLORE.
               </span>
-            </div>
-            <small>Bing Chilling · CUNY AI Innovation Challenge 2026</small>
-          </motion.div>
-          <motion.div
-            className="phone-stage"
-            initial={false}
-            animate={{ opacity: 1, y: 0, rotate: 0 }}
-            transition={{ duration: 1, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <div className="phone-frame">
-              <div className="phone-camera" />
-              <Explorer />
-            </div>
-            <span className="showcase-caption">
-              <span />
-              REAL APP. GO AHEAD, EXPLORE.
-            </span>
-          </motion.div>
-        </div>
-      ) : (
-        <Explorer />
-      )}
-    </MotionConfig>
+            </motion.div>
+          </div>
+        ) : (
+          <Explorer />
+        )}
+      </MotionConfig>
+    </ThemeProvider>
   );
 }

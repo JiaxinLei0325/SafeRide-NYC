@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Canvas, divIcon } from "leaflet";
 import { useReducedMotion } from "framer-motion";
+import { useTheme } from "./Theme";
 Canvas.mergeOptions({ tolerance: 10 });
 import {
   MapContainer,
@@ -111,12 +112,16 @@ export default function SubwayMap({
   resources: Resource[];
 }) {
   const [zoom, setZoom] = useState(11);
+  const { theme } = useTheme();
+  const dark = theme === "dark";
   const stats = stationStats;
   const values = [...stats.values()]
     .map((s) => (layer === "network" ? null : s[layer]))
     .filter((n): n is number => n !== null);
   const max = scaleCeiling(values);
-  const colors = ["#dbeafe", "#93c5fd", "#3b82f6", "#1d4ed8", "#172554"];
+  const colors = dark
+    ? ["#253a56", "#31588a", "#3c79bb", "#70a8ed", "#c4ddff"]
+    : ["#dbeafe", "#93c5fd", "#3b82f6", "#1d4ed8", "#172554"];
   return (
     <MapContainer
       center={center}
@@ -132,9 +137,9 @@ export default function SubwayMap({
         <GeoJSON
           data={geo.boroughs}
           style={{
-            color: "#cbd3d4",
+            color: dark ? "#344257" : "#cbd3d4",
             weight: 1,
-            fillColor: "#fbfcfa",
+            fillColor: dark ? "#1c2938" : "#fbfcfa",
             fillOpacity: 1,
           }}
           onEachFeature={(f, l) =>
@@ -168,9 +173,13 @@ export default function SubwayMap({
         const active = selected?.id === s.id;
         const color =
           layer === "network"
-            ? "#fff"
+            ? dark
+              ? "#182638"
+              : "#fff"
             : value === null
-              ? "#d2d7de"
+              ? dark
+                ? "#39485a"
+                : "#d2d7de"
               : colors[Math.min(4, Math.floor((value / max) * 4))];
         return (
           <CircleMarker
@@ -178,7 +187,13 @@ export default function SubwayMap({
             center={[s.lat, s.lng]}
             radius={active ? 9 : zoom > 13 ? 6 : 4}
             pathOptions={{
-              color: active ? "#1157d5" : "#536471",
+              color: active
+                ? dark
+                  ? "#83b5ff"
+                  : "#1157d5"
+                : dark
+                  ? "#92a4bb"
+                  : "#536471",
               weight: active ? 3 : 1.3,
               fillColor: color,
               fillOpacity: 1,

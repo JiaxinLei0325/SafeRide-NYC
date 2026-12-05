@@ -180,3 +180,11 @@ The white interface uses elevated translucent panels, sliding navigation indicat
 System reduced-motion preferences disable CSS entrance/decorative animations and Recharts animation; MotionConfig and map fly-to also respect that preference. Main content remains visible when browsers throttle background animation. Large research files are indexed by complex once per filtered observation set, and selecting a station reuses those summaries instead of repeatedly scanning the entire table.
 
 Visual refresh checks: production build, 18 automated data tests (including the grouped summary regression), Safari preview with team data, and desktop rendering. Native UI verification was limited by concurrent user interaction; actual phone swipes and reduced-motion behavior should still be checked on a device.
+
+## Display preferences
+
+Use the moon/sun button in the app header to switch between white and dark themes. The map's land/water palette, statistical markers and legends, charts, popups, panels, and showcase all follow the selected theme; authentic subway service colors stay unchanged. White remains the default for new visitors.
+
+The map introduction (“Every station. A closer look.”) has a minimize chevron. It retracts into a small **Explore NYC** pill; press that pill to restore it. This works in the phone showcase, actual mobile view, and desktop explorer. Theme and intro-card choices are saved locally across reloads. If an embedding policy blocks local storage, both controls still work for the current session.
+
+Verified in Safari: minimize and restore actions with compact phone layout, dark-theme rendering including the geographic map, and both preferences persisting across reloads. Actual smartphone testing remains recommended.
