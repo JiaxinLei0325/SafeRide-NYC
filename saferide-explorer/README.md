@@ -195,3 +195,7 @@ Verified in Safari: minimize and restore actions with compact phone layout, dark
 - **Find my nearest station:** the locate button in the search bar uses the browser's location (GPS) and opens the closest station. Browsers usually block location inside an embedded frame, so use "Expand app" from Google Sites to use it. Manual search still works.
 - **Report form:** location (station list or GPS), date and time, category (theft, sexual harassment, robbery, assault/violence, other), and a description in any language. The app creates an English report, translating with the browser's built-in, on-device Translator API when available (recent desktop Chrome) and keeping the original text otherwise. **Nothing is sent to the NYPD**; the report is saved only on the user's device and links to 911, NYPD's how-to-report page, NYPD Online Reporting, and NYC 311.
 - **Languages:** English, 中文, 한국어, Español from the language menu in the header (remembered on the device).
+
+## Ask SafeRide chatbot
+
+The app now includes an OpenAI-backed research chatbot. See **[ASK_SAFERIDE_SETUP.md](ASK_SAFERIDE_SETUP.md)** for the exact key location, local launch, and backend hosting instructions. Put the key in the ignored `saferide-explorer/.env` as `OPENAI_API_KEY=...`, then run `npm run dev:full`. No key belongs in React or GitHub. The chat uses server-computed summaries from the bundled team research and displays exact figures in separately sourced evidence cards. GitHub Pages needs a separately hosted backend for live answers; the static build alone cannot execute the API.

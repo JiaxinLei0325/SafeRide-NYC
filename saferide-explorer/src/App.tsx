@@ -50,9 +50,16 @@ import SubwayMap from "./components/SubwayMap";
 import type { Layer } from "./components/SubwayMap";
 import StationDashboard from "./components/StationDashboard";
 import IntroCard from "./components/IntroCard";
+import AskSafeRide from "./components/AskSafeRide";
 import { ThemeProvider, useTheme } from "./components/Theme";
 import { LangProvider, LANGS, useLang, type Lang } from "./lib/i18n";
-import { parseRisk, getPosition, nearestStation, formatDistance, type RiskTable } from "./lib/risk";
+import {
+  parseRisk,
+  getPosition,
+  nearestStation,
+  formatDistance,
+  type RiskTable,
+} from "./lib/risk";
 import ReportModal from "./components/ReportModal";
 import {
   Empty,
@@ -191,11 +198,20 @@ function Explorer() {
     setMessage(t("locating"));
     try {
       const pos = await getPosition();
-      const n = nearestStation(geo.stations, pos.coords.latitude, pos.coords.longitude);
+      const n = nearestStation(
+        geo.stations,
+        pos.coords.latitude,
+        pos.coords.longitude,
+      );
       if (n) {
         update("query", "");
         selectStation(n.station);
-        setMessage(t("locateFound", { name: n.station.name, dist: formatDistance(n.km) }));
+        setMessage(
+          t("locateFound", {
+            name: n.station.name,
+            dist: formatDistance(n.km),
+          }),
+        );
       }
     } catch {
       setMessage(t("locateDenied"));
@@ -539,7 +555,8 @@ function Explorer() {
                   checked={showResources}
                   onChange={(e) => setShowResources(e.target.checked)}
                 />
-                {t("communityResources")}{!resources.length && <small>{t("pending")}</small>}
+                {t("communityResources")}
+                {!resources.length && <small>{t("pending")}</small>}
               </label>
             </motion.div>
             <AnimatePresence>
@@ -822,6 +839,19 @@ function Explorer() {
           </button>
         ))}
       </footer>
+      <AskSafeRide
+        station={selected}
+        filters={filters}
+        source={
+          mode === "demo"
+            ? "demo"
+            : mode === "none"
+              ? "none"
+              : fileName === "Bundled station_daily.csv"
+                ? "bundled"
+                : "local"
+        }
+      />
       <AnimatePresence>
         {openData && (
           <motion.div
@@ -982,74 +1012,74 @@ export default function App() {
   return (
     <ThemeProvider>
       <LangProvider>
-      <MotionConfig reducedMotion="user">
-        {isShowcase ? (
-          <div className="showcase">
-            <motion.div
-              className="showcase-copy"
-              initial={false}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <span className="showcase-tag">
-                <span />
-                NEW YORK, THROUGH A NEW LENS
-              </span>
-              <TransitSignature />
-              <h1>
-                Your city.
-                <br />
-                <span>A closer look.</span>
-              </h1>
-              <p>
-                Every connection has a story. Explore the subway through
-                official geography and transparent urban research.
-              </p>
-              <a
-                href="./"
-                target="_blank"
-                rel="noreferrer"
-                className="primary-button"
+        <MotionConfig reducedMotion="user">
+          {isShowcase ? (
+            <div className="showcase">
+              <motion.div
+                className="showcase-copy"
+                initial={false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
               >
-                <ExternalLink size={17} />
-                Expand app
-              </a>
-              <div className="showcase-facts">
-                <span>
-                  <MapPin size={16} />
-                  445 station complexes
+                <span className="showcase-tag">
+                  <span />
+                  NEW YORK, THROUGH A NEW LENS
                 </span>
-                <span>
-                  <Database size={16} />
-                  Open research
+                <TransitSignature />
+                <h1>
+                  Your city.
+                  <br />
+                  <span>A closer look.</span>
+                </h1>
+                <p>
+                  Every connection has a story. Explore the subway through
+                  official geography and transparent urban research.
+                </p>
+                <a
+                  href="./"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="primary-button"
+                >
+                  <ExternalLink size={17} />
+                  Expand app
+                </a>
+                <div className="showcase-facts">
+                  <span>
+                    <MapPin size={16} />
+                    445 station complexes
+                  </span>
+                  <span>
+                    <Database size={16} />
+                    Open research
+                  </span>
+                </div>
+                <small>Bing Chilling · CUNY AI Innovation Challenge 2026</small>
+              </motion.div>
+              <motion.div
+                className="phone-stage"
+                initial={false}
+                animate={{ opacity: 1, y: 0, rotate: 0 }}
+                transition={{
+                  duration: 1,
+                  delay: 0.12,
+                  ease: [0.22, 1, 0.36, 1],
+                }}
+              >
+                <div className="phone-frame">
+                  <div className="phone-camera" />
+                  <Explorer />
+                </div>
+                <span className="showcase-caption">
+                  <span />
+                  REAL APP. GO AHEAD, EXPLORE.
                 </span>
-              </div>
-              <small>Bing Chilling · CUNY AI Innovation Challenge 2026</small>
-            </motion.div>
-            <motion.div
-              className="phone-stage"
-              initial={false}
-              animate={{ opacity: 1, y: 0, rotate: 0 }}
-              transition={{
-                duration: 1,
-                delay: 0.12,
-                ease: [0.22, 1, 0.36, 1],
-              }}
-            >
-              <div className="phone-frame">
-                <div className="phone-camera" />
-                <Explorer />
-              </div>
-              <span className="showcase-caption">
-                <span />
-                REAL APP. GO AHEAD, EXPLORE.
-              </span>
-            </motion.div>
-          </div>
-        ) : (
-          <Explorer />
-        )}
-      </MotionConfig>
+              </motion.div>
+            </div>
+          ) : (
+            <Explorer />
+          )}
+        </MotionConfig>
       </LangProvider>
     </ThemeProvider>
   );
