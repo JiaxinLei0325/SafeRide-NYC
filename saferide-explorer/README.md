@@ -25,7 +25,7 @@ Normal output: `dist/`. Self-contained output: `dist-single/index.html`. Build o
 
 ## Included official geography
 
-The application works without a research dataset. It ships actual coordinates, route geometries, and shoreline polygons, with no remote map tiles or paid API dependency.
+The application works without a research dataset. It ships actual coordinates, route geometries, and shoreline polygons, with no remote map tiles or paid API dependency. The team has subsequently bundled research and model files; remove those optional files to use geography-only mode.
 
 | File in public/data | Contents | Official source |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ GeoJSON uses WGS84 `[longitude, latitude]`; Leaflet receives `[latitude, longitu
 
 ## Research files to supply
 
-Place published files in `public/data/` and rebuild. Publicly bundled research will be downloadable by all visitors. Only publish datasets appropriate for public distribution. Optional files are deliberately absent, so placeholders remain honest.
+Place published files in `public/data/` and rebuild. Publicly bundled research will be downloadable by all visitors. Only publish datasets appropriate for public distribution. Optional files display pending states when absent. The current repository includes team-supplied observation, model, and community-resource files.
 
 ### station_daily.csv — primary research input
 
@@ -106,7 +106,7 @@ Each row requires a documented name, category, valid WGS84 coordinates, and sour
 
 ### Three data modes
 
-1. **No research:** default, official map/search/navigation fully usable; research cards show unavailable.
+1. **No research:** when the optional observation file is absent, official map/search/navigation remain fully usable; research cards show unavailable.
 2. **Fictional demonstration:** explicit opt-in in Data & sources; deterministic fictional observations for the first 24 official complexes, Jan–Mar 2026. Persistent amber banner labels all views. Other stations remain unavailable. Model output stays pending in this mode.
 3. **Research:** validated bundled or locally imported team data, with data file name and observation coverage displayed.
 
@@ -151,7 +151,7 @@ Google documents [website embedding and HTML/CSS/JavaScript embedding](https://s
 
 ### Self-contained HTML investigation
 
-`npm run build:single` successfully produces `dist-single/index.html` with JS, CSS, all three official geography files, and any additional files in `public/data/` inlined. The current geography makes this approximately **13.1 MB uncompressed**. Core map/data do not fetch network resources in this mode; no remote basemap is required. Rebuild after supplying permanent research files. This output can be served as one HTML file; sibling copied `data/` files are unnecessary for that build.
+`npm run build:single` successfully produces `dist-single/index.html` with JS, CSS, all three official geography files, and any additional files in `public/data/` inlined. Geography-only output was approximately **13.1 MB uncompressed**; with the team’s current research files and refreshed UI, the build is approximately **24.8 MB uncompressed**. Core map/data do not fetch network resources in this mode; no remote basemap is required. Rebuild after supplying permanent research files. This output can be served as one HTML file; sibling copied `data/` files are unnecessary for that build.
 
 This demonstrates build feasibility, **not** direct Google Sites code-paste acceptance. Google may sanitize module scripts, apply sandbox/CSP restrictions or impose editor payload limits, and the large inline geometry makes direct code pasting impractical. No undocumented maximum payload is assumed. The inline build was served through a local static HTTP server and its map, 445 complexes, and missing-research state rendered successfully in Safari. Opening via `file://` and direct Google Sites code paste remain unverified. Use the hosted URL approach for the hackathon and test it in the actual published Google Site.
 
@@ -169,4 +169,12 @@ Executed in this workspace:
 
 **Still unverified:** desktop hover, map marker taps/panning, actual smartphone touch gestures, all filter controls in-browser (their selectors have unit tests), file-picker imports, browser-console errors, real model output, and the published Google Sites iframe. Native Safari was available even though no Chrome/in-app browser connector was connected. Automated tests establish data contracts; the visual check confirms plausible official geometry alignment, not a GIS accuracy audit. Perform the remaining checks before public launch. The build uses official geometry, but rendered alignment still needs that visual check.
 
-No research/model/service dataset was supplied; findings, associations, feature importance, and category/hourly distributions remain honestly pending. No public deployment was performed from this local workspace.
+The repository now includes team-supplied `station_daily.csv`, `model_results.json`, and `community_services.csv` (added separately by the team). They load automatically when valid. Their research findings remain the team’s supplied outputs; the interface does not infer additional station-specific explanations or weather associations. No public web deployment was performed from this local workspace.
+
+## Visual refresh and motion
+
+The white interface uses elevated translucent panels, sliding navigation indicators, spring-driven station panels and dialogs, animated search/filter reveals, a selected-station map beacon, staged route badges, and subtle moving transit accents. The showcase has a new editorial layout and phone entrance. Drag the mobile sheet handle vertically or use its accessible expand/collapse buttons. No map geography or research values are changed by animation. Exact values are shown immediately, with a brief visual reveal on changes.
+
+System reduced-motion preferences disable CSS entrance/decorative animations and Recharts animation; MotionConfig and map fly-to also respect that preference. Main content remains visible when browsers throttle background animation. Large research files are indexed by complex once per filtered observation set, and selecting a station reuses those summaries instead of repeatedly scanning the entire table.
+
+Visual refresh checks: production build, 17 automated data tests (including the grouped summary regression), Safari preview with team data, and desktop rendering. Native UI verification was limited by concurrent user interaction; actual phone swipes and reduced-motion behavior should still be checked on a device.
