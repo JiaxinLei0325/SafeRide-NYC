@@ -47,6 +47,7 @@ import SubwayMap from "./components/SubwayMap";
 import type { Layer } from "./components/SubwayMap";
 import StationDashboard from "./components/StationDashboard";
 import IntroCard from "./components/IntroCard";
+import AskSafeRide from "./components/AskSafeRide";
 import { ThemeProvider, useTheme } from "./components/Theme";
 import {
   Empty,
@@ -757,6 +758,19 @@ function Explorer() {
           </button>
         ))}
       </footer>
+      <AskSafeRide
+        station={selected}
+        filters={filters}
+        source={
+          mode === "demo"
+            ? "demo"
+            : mode === "none"
+              ? "none"
+              : fileName === "Bundled station_daily.csv"
+                ? "bundled"
+                : "local"
+        }
+      />
       <AnimatePresence>
         {openData && (
           <motion.div

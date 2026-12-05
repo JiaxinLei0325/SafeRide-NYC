@@ -8,7 +8,10 @@
     "build": "tsc -b && vite build && node scripts/postbuild.mjs",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
-    "build:single": "tsc -b && vite build --mode single"
+    "build:single": "tsc -b && vite build --mode single",
+    "dev:full": "node scripts/dev.mjs",
+    "server": "node --env-file-if-exists=.env server/index.mjs",
+    "start": "node --env-file-if-exists=.env server/index.mjs"
   },
   "dependencies": {
     "@emotion/is-prop-valid": "^1.4.0",

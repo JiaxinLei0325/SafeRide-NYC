@@ -188,3 +188,7 @@ Use the moon/sun button in the app header to switch between white and dark theme
 The map introduction (“Every station. A closer look.”) has a minimize chevron. It retracts into a small **Explore NYC** pill; press that pill to restore it. This works in the phone showcase, actual mobile view, and desktop explorer. Theme and intro-card choices are saved locally across reloads. If an embedding policy blocks local storage, both controls still work for the current session.
 
 Verified in Safari: minimize and restore actions with compact phone layout, dark-theme rendering including the geographic map, and both preferences persisting across reloads. Actual smartphone testing remains recommended.
+
+## Ask SafeRide chatbot
+
+The app now includes an OpenAI-backed research chatbot. See **[ASK_SAFERIDE_SETUP.md](ASK_SAFERIDE_SETUP.md)** for the exact key location, local launch, and backend hosting instructions. Put the key in the ignored `saferide-explorer/.env` as `OPENAI_API_KEY=...`, then run `npm run dev:full`. No key belongs in React or GitHub. The chat uses server-computed summaries from the bundled team research and displays exact figures in separately sourced evidence cards. GitHub Pages needs a separately hosted backend for live answers; the static build alone cannot execute the API.
