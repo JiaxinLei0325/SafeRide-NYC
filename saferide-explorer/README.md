@@ -62,7 +62,7 @@ station_complex_id,date,incidents,ridership,temperature,precipitation
 - Duplicate station/date rows reject the import. Sum categories upstream and join daily ridership **once**. Do not repeat the denominator for each category.
 - Empty files, malformed CSV, invalid dates, unknown IDs, negative counts, and nonfinite values are rejected. An invalid local import leaves the previous dataset intact.
 
-Use **Data & sources → Import research CSV or model JSON** to test a local file. Nothing uploads to a server; imports last for the current tab session. Reload restores bundled data. The entire import is validated before replacing current data.
+Use **Data & sources → Import research CSV** to test a local file. Nothing uploads to a server; imports last for the current tab session. Reload restores bundled data. The entire import is validated before replacing current data.
 
 `station_metrics.csv` is not used: headline metrics are derived directly from validated daily rows to avoid conflicting totals. Supply historical data through `station_daily.csv`.
 
@@ -76,14 +76,14 @@ Coverage reports paired records, available rows, and date extent. It **does not 
 
 Daily, Monday-weekly, and monthly trends, weekday/weekend rates, and borough comparisons are available when source records exist. Hourly patterns and crime categories are marked unavailable because the provisional schema does not support them. Weather displays descriptive means of available station-day records, not causal effects or independent daily weather samples. Weather associations remain pending external validated results.
 
-### model_results.json — externally generated ML and explanations
+### model_results.json — backend research metadata
 
-Export one combined, validated object from Python. This structural example contains placeholders and must be replaced with actual results; it is not bundled as research:
+The Ask SafeRide backend reads this bundled file for documented research context. It is not imported or displayed as a model panel in the browser. Export one combined, validated object from Python. This structural example contains placeholders and must be replaced with actual results; it is not bundled as research:
 
 ```json
 {
   "model_name": "Your externally evaluated model",
-  "explanation_method": "TreeSHAP or implemented AIX360 method",
+  "explanation_method": "Documented research method",
   "evaluation_period": "YYYY-MM-DD to YYYY-MM-DD",
   "sample_size": 100,
   "scope": "global",
@@ -94,9 +94,7 @@ Export one combined, validated object from Python. This structural example conta
 }
 ```
 
-For station explanations use `"scope": "station"` and `"station_complex_id": "398"` (replace with the explained complex). A station-specific output appears only at that station; citywide Analysis displays global output only. Global explanations are explicitly labeled and never presented as station-specific. `sample_size` must be a positive integer; metric/importance values must be finite. Importance values are shown as supplied, with signed values allowed; document the method and units in interpretation notes.
-
-AIX360 / TreeSHAP run **externally**, never in React. Use the same import control for JSON. `explanations.json` is not read separately: combine explanations and model metadata in `model_results.json` before export. Pending means no real output has been supplied. Actual model output is hidden in fictional demo mode to avoid mixing real explanations with fictional statistics.
+For station-scoped metadata use `"scope": "station"` and `"station_complex_id": "398"` (replace with the relevant complex). The backend keeps global metadata explicitly global. `sample_size` must be a positive integer; metric and importance values must be finite. Document the method and units in interpretation notes. `explanations.json` is not read separately; include all backend metadata in `model_results.json` before export.
 
 ### community_services.csv — optional resource overlay
 
@@ -109,7 +107,7 @@ Each row requires a documented name, category, valid WGS84 coordinates, and sour
 ### Three data modes
 
 1. **No research:** when the optional observation file is absent, official map/search/navigation remain fully usable; research cards show unavailable.
-2. **Fictional demonstration:** explicit opt-in in Data & sources; deterministic fictional observations for the first 24 official complexes, Jan–Mar 2026. Persistent amber banner labels all views. Other stations remain unavailable. Model output stays pending in this mode.
+2. **Fictional demonstration:** explicit opt-in in Data & sources; deterministic fictional observations for the first 24 official complexes, Jan–Mar 2026. Persistent amber banner labels all views. Other stations remain unavailable. Ask SafeRide is unavailable in this mode.
 3. **Research:** validated bundled or locally imported team data, with data file name and observation coverage displayed.
 
 ## Architecture and extending the schema

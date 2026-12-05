@@ -12,8 +12,8 @@ import {
   BarChart,
   Bar,
 } from "recharts";
-import { ChartNoAxesCombined, CloudSun, BrainCircuit } from "lucide-react";
-import type { Row, Model } from "../types/data";
+import { ChartNoAxesCombined, CloudSun } from "lucide-react";
+import type { Row } from "../types/data";
 import { aggregate, timeline } from "../lib/data";
 export function Empty({
   title,
@@ -239,82 +239,6 @@ export function Environment({ rows }: { rows: Row[] }) {
         means use available station-day observations, not independent weather
         samples.
       </p>
-    </section>
-  );
-}
-export function ModelPanel({
-  model,
-  stationId,
-}: {
-  model: Model | null;
-  stationId?: string;
-}) {
-  const reduced = useReducedMotion();
-  const available =
-    model &&
-    (stationId
-      ? model.scope === "global" || model.station_complex_id === stationId
-      : model.scope === "global");
-  return (
-    <section className="data-section">
-      <h3>
-        <BrainCircuit size={18} /> Explainable AI
-      </h3>
-      {available ? (
-        <>
-          <strong>{model.model_name}</strong>
-          <p className="muted">
-            {model.explanation_method} · {model.evaluation_period} · n ={" "}
-            {model.sample_size.toLocaleString()}
-          </p>
-          <div className="notice">
-            {model.scope === "global"
-              ? "Global explanation — these results do not explain an individual station."
-              : `Station-specific explanation · complex ${model.station_complex_id}`}
-          </div>
-          <div className="comparison">
-            {Object.entries(model.metrics).map(([k, v]) => (
-              <span key={k}>
-                {k}
-                <strong>{v}</strong>
-              </span>
-            ))}
-          </div>
-          <ResponsiveContainer width="100%" height={180}>
-            <BarChart data={model.features} layout="vertical">
-              <XAxis type="number" />
-              <YAxis
-                dataKey="name"
-                type="category"
-                width={100}
-                tick={{ fontSize: 11 }}
-              />
-              <Tooltip />
-              <Bar
-                dataKey="importance"
-                fill="var(--chart-accent)"
-                animationDuration={700}
-                isAnimationActive={!reduced}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-          {model.interpretation_notes.map((s, i) => (
-            <p key={i}>{s}</p>
-          ))}
-          <h4>Model limitations</h4>
-          {model.limitations.map((s, i) => (
-            <p className="muted" key={i}>
-              {s}
-            </p>
-          ))}
-        </>
-      ) : (
-        <p className="muted">
-          Model evaluation, feature importance, and AIX360 / TreeSHAP
-          explanations are pending. Models run in the team's external Python
-          pipeline.
-        </p>
-      )}
     </section>
   );
 }

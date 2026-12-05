@@ -29,7 +29,6 @@ import type {
   Filters,
   Geography,
   Mode,
-  Model,
   Resource,
   Row,
   Station,
@@ -45,7 +44,6 @@ import {
   localText,
   parseResources,
   routeColors,
-  validateModel,
   validateResearch,
 } from "./lib/data";
 import SubwayMap from "./components/SubwayMap";
@@ -69,7 +67,6 @@ import ReportModal from "./components/ReportModal";
 import CunyCommute from "./components/CunyCommute";
 import {
   Empty,
-  ModelPanel,
   Patterns,
   Stats,
   Trend,
@@ -99,7 +96,6 @@ function Explorer() {
     [loading, setLoading] = useState(true),
     [rows, setRows] = useState<Row[]>([]),
     [mode, setMode] = useState<Mode>("none"),
-    [model, setModel] = useState<Model | null>(null),
     [resources, setResources] = useState<Resource[]>([]),
     [showResources, setShowResources] = useState(false),
     [filters, setFilters] = useState<Filters>(initial),
@@ -132,15 +128,6 @@ function Explorer() {
           setMode("research");
           setFileName("Bundled station_daily.csv");
         }
-      } catch (e) {
-        if (!String(e).includes("not supplied") && !cancelled)
-          setMessage((e as Error).message);
-      }
-      try {
-        const m = validateModel(
-          JSON.parse(await localText("model_results.json")),
-        );
-        if (!cancelled) setModel(m);
       } catch (e) {
         if (!String(e).includes("not supplied") && !cancelled)
           setMessage((e as Error).message);
@@ -275,22 +262,17 @@ function Explorer() {
   async function importFile(file: File | undefined) {
     if (!file) return;
     try {
-      if (file.name.toLowerCase().endsWith(".json")) {
-        setModel(validateModel(JSON.parse(await file.text())));
-        setMessage("Model output validated and loaded for this session.");
-      } else {
-        const next = validateResearch(await file.text(), geo.stations);
-        if (!next.length) throw new Error("CSV contains no observations.");
-        researchRows.current = next;
-        setRows(next);
-        setMode("research");
-        setFileName(file.name);
-        setMessage(
-          `${next.length.toLocaleString()} station-day records validated. Local import stays in this browser session.`,
-        );
-        setFilters(initial);
-        setSelected(null);
-      }
+      const next = validateResearch(await file.text(), geo.stations);
+      if (!next.length) throw new Error("CSV contains no observations.");
+      researchRows.current = next;
+      setRows(next);
+      setMode("research");
+      setFileName(file.name);
+      setMessage(
+        `${next.length.toLocaleString()} station-day records validated. Local import stays in this browser session.`,
+      );
+      setFilters(initial);
+      setSelected(null);
     } catch (e) {
       setMessage((e as Error).message);
     }
@@ -666,7 +648,6 @@ function Explorer() {
                   key={selected.id}
                   station={selected}
                   rows={stationRows}
-                  model={mode === "demo" ? null : model}
                   risk={mode === "demo" ? null : risk}
                   live={following}
                   onClose={() => setSelected(null)}
@@ -788,7 +769,6 @@ function Explorer() {
               </section>
               <Patterns rows={visibleRows} />
 
-              <ModelPanel model={mode === "demo" ? null : model} />
             </div>
           </motion.main>
         ) : (
@@ -987,7 +967,7 @@ function Explorer() {
               <input
                 ref={input}
                 type="file"
-                accept=".csv,.json"
+                accept=".csv,text/csv"
                 className="sr-only"
                 onChange={(e) => importFile(e.target.files?.[0])}
               />
@@ -997,7 +977,7 @@ function Explorer() {
                 onClick={() => input.current?.click()}
               >
                 <Upload size={17} />
-                Import research CSV or model JSON
+                Import research CSV
               </button>
               <p className="muted">
                 Local imports stay in this tab. Required CSV columns:
@@ -1033,10 +1013,6 @@ function Explorer() {
                   Exit demo / restore research data
                 </button>
               )}
-              <p className="research-note">
-                AIX360 and TreeSHAP run externally. Import their documented
-                model JSON output; no model is executed in your browser.
-              </p>
               {message && (
                 <div className="notice" role="status">
                   {message}

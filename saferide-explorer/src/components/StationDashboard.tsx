@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
 import { X, MapPin, ChevronUp, ChevronDown } from "lucide-react";
-import type { Station, Row, Model } from "../types/data";
+import type { Station, Row } from "../types/data";
 import { RouteBadges } from "./SubwayMap";
-import { Stats, Trend, Patterns, ModelPanel } from "./DataCharts";
+import { Stats, Trend, Patterns } from "./DataCharts";
 import RiskNow from "./RiskNow";
 import type { RiskTable } from "../lib/risk";
 import { useLang } from "../lib/i18n";
@@ -11,14 +11,12 @@ import { spring } from "./Motion";
 export default function StationDashboard({
   station,
   rows,
-  model,
   risk,
   live = false,
   onClose,
 }: {
   station: Station;
   rows: Row[];
-  model: Model | null;
   risk: RiskTable | null;
   live?: boolean;
   onClose: () => void;
@@ -96,7 +94,6 @@ export default function StationDashboard({
         <Stats rows={rows} />
         <Trend rows={rows} />
         <Patterns rows={rows} />
-        <ModelPanel model={model} stationId={station.id} />
         <p className="research-note">
           {t("researchNote")}
         </p>

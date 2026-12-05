@@ -145,7 +145,7 @@ describe("time and external outputs", () => {
   it("requires explicit scope and station ID for local explanations", () => {
     const m = {
       model_name: "Test",
-      explanation_method: "TreeSHAP",
+      explanation_method: "Documented test method",
       evaluation_period: "2026",
       sample_size: 10,
       scope: "global",
