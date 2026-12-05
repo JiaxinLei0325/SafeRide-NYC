@@ -13,7 +13,10 @@ const LEVELS: Level[] = ["low", "moderate", "high", "very_high"];
 
 /** Same time windows the model was trained on. */
 export function periodOf(d: Date): Period {
-  const h = d.getHours();
+  return periodOfHour(d.getHours());
+}
+
+export function periodOfHour(h: number): Period {
   if (h < 6) return "late_night";
   if (h < 10) return "morning";
   if (h < 16) return "midday";

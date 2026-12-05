@@ -3877,3 +3877,85 @@ th {
     animation: none !important;
   }
 }
+
+/* ---------- CUNY Commute ---------- */
+.cuny { --low: #2f8f5b; --moderate: #b58500; --high: #d9622b; --very_high: #c42f2f; }
+.cuny > h1 { font-size: 2.4rem; font-weight: 600; margin-bottom: 12px; }
+.cuny .eyebrow { display: flex; align-items: center; gap: 6px; }
+.cuny-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+.cuny-card { background: #fff; border: 1px solid #e3e9f1; border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; }
+.cuny-grid .cuny-card { margin-bottom: 0; }
+.cuny-card h2 { font-size: 1.05rem; font-weight: 650; margin: 0 0 14px; display: flex; align-items: center; gap: 8px; }
+.cuny-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 0.8rem; color: #4a5a6e; }
+.cuny-field select, .cuny-field input, .cuny-times input {
+  font: inherit; font-size: 0.9rem; padding: 9px 11px; border: 1px solid #d5dde8; border-radius: 9px; background: #fff; color: #17243a;
+}
+.cuny-hint { font-size: 0.76rem; color: #5d6b7e; margin: -4px 0 12px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.cuny-hint.warn { color: #8a4b00; }
+.cuny .link-button { background: none; border: 0; padding: 0; color: #1157d5; font: inherit; cursor: pointer; text-decoration: underline; }
+.cuny-privacy { font-size: 0.72rem; color: #748194; margin: 4px 0 0; }
+.cuny-slot { border: 1px solid #edf1f6; border-radius: 11px; padding: 11px 12px; margin-bottom: 10px; background: #fafcff; }
+.cuny-slot-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.82rem; margin-bottom: 8px; }
+.cuny .icon-button { background: none; border: 0; color: #8090a3; cursor: pointer; padding: 4px; border-radius: 6px; }
+.cuny .icon-button:hover { color: #c42f2f; background: #fdecec; }
+.cuny-days { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
+.cuny-days button { font: inherit; font-size: 0.74rem; padding: 5px 9px; border-radius: 999px; border: 1px solid #d5dde8; background: #fff; color: #36495e; cursor: pointer; }
+.cuny-days button.active { background: #1157d5; border-color: #1157d5; color: #fff; }
+.cuny-times { display: flex; gap: 10px; }
+.cuny-times label { display: flex; flex-direction: column; gap: 4px; font-size: 0.74rem; color: #5d6b7e; flex: 1; }
+.cuny .secondary-button { display: inline-flex; align-items: center; gap: 6px; }
+.cuny-counts { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.cuny-count { display: flex; flex-direction: column; align-items: center; min-width: 74px; padding: 8px 10px; border-radius: 10px; background: #f4f7fb; border-top: 3px solid var(--c); }
+.cuny-count strong { font-size: 1.4rem; font-weight: 650; color: #17243a; }
+.cuny-count span { font-size: 0.72rem; color: #4a5a6e; }
+.cuny-counts .cuny-hint { margin: 0 0 0 6px; }
+.lvl-low { --c: var(--low); } .lvl-moderate { --c: var(--moderate); } .lvl-high { --c: var(--high); } .lvl-very_high { --c: var(--very_high); }
+.cuny-callout { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 11px; background: #fff6f2; border-left: 4px solid var(--high); margin-bottom: 14px; color: #6b2b10; }
+.cuny-callout.lvl-border-very_high { border-left-color: var(--very_high); background: #fdf0f0; color: #6e1c1c; }
+.cuny-callout.lvl-border-low, .cuny-callout.lvl-border-moderate { border-left-color: var(--moderate); background: #fffaeb; color: #5c4400; }
+.cuny-callout p { margin: 3px 0 0; font-size: 0.85rem; }
+.cuny-table-wrap { overflow-x: auto; }
+.cuny-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+.cuny-table th { text-align: left; font-size: 0.7rem; letter-spacing: 0.04em; color: #6a7789; font-weight: 650; padding: 6px 8px; border-bottom: 1px solid #e3e9f1; }
+.cuny-table td { padding: 9px 8px; border-bottom: 1px solid #f0f3f7; vertical-align: top; color: #17243a; }
+.cuny-table td small { display: block; color: #748194; font-size: 0.72rem; margin-top: 2px; }
+.cuny-table tr.risky td { background: #fffaf7; }
+.cuny-stop { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 3px; }
+.cuny-suggest { display: flex; gap: 5px; align-items: flex-start; font-size: 0.74rem; color: #1d4fa8; margin-top: 4px; }
+.lvl { display: inline-block; font-size: 0.68rem; font-weight: 650; padding: 1px 8px; border-radius: 999px; background: #eef2f7; color: #4a5a6e; white-space: nowrap; }
+.lvl.lvl-low { background: #e6f4ec; color: #1f6b42; }
+.lvl.lvl-moderate { background: #fff4d6; color: #7a5700; }
+.lvl.lvl-high { background: #fde9df; color: #9c3b0f; }
+.lvl.lvl-very_high { background: #fbe1e1; color: #962121; }
+.cuny-tips ul { margin: 0 0 10px; padding-left: 20px; font-size: 0.86rem; line-height: 1.75; color: #36495e; }
+@media (max-width: 760px) {
+  .cuny-grid { grid-template-columns: 1fr; }
+  .cuny > h1 { font-size: 1.8rem; }
+  .cuny-table thead { display: none; }
+  .cuny-table tr { display: grid; grid-template-columns: 44px 1fr auto; gap: 2px 8px; padding: 10px 4px; border-bottom: 1px solid #f0f3f7; }
+  .cuny-table td { border: 0; padding: 0; background: none !important; }
+  .cuny-table td:nth-child(3) { grid-column: 1 / -1; grid-row: 2; margin-top: 6px; }
+  .cuny-table td:nth-child(4) { grid-column: 3; grid-row: 1; }
+  .cuny-table td:nth-child(2) small { display: inline; margin-left: 6px; }
+  .cuny-table tr.risky { background: #fffaf7; }
+  [data-theme="dark"] .cuny-table tr { border-color: #26303d; }
+  [data-theme="dark"] .cuny-table tr.risky { background: #221a16; }
+}
+[data-theme="dark"] .cuny-card { background: #141b25; border-color: #26303d; }
+[data-theme="dark"] .cuny-slot { background: #18212d; border-color: #26303d; }
+[data-theme="dark"] .cuny-field, [data-theme="dark"] .cuny-times label, [data-theme="dark"] .cuny-hint, [data-theme="dark"] .cuny-tips ul { color: #c4cfdc; }
+[data-theme="dark"] .cuny-field select, [data-theme="dark"] .cuny-field input, [data-theme="dark"] .cuny-times input, [data-theme="dark"] .cuny-days button { background: #0f151d; border-color: #2c3746; color: #e6edf5; }
+[data-theme="dark"] .cuny-days button.active { background: #3a6fe0; border-color: #3a6fe0; color: #fff; }
+[data-theme="dark"] .cuny-count { background: #1b2430; }
+[data-theme="dark"] .cuny-count strong, [data-theme="dark"] .cuny-table td { color: #e6edf5; }
+[data-theme="dark"] .cuny-count span, [data-theme="dark"] .cuny-table th, [data-theme="dark"] .cuny-table td small { color: #9fb0c3; }
+[data-theme="dark"] .cuny-table th, [data-theme="dark"] .cuny-table td { border-color: #26303d; }
+[data-theme="dark"] .cuny-table tr.risky td { background: #221a16; }
+[data-theme="dark"] .cuny-callout { background: #2b1d15; color: #ffd2bd; }
+[data-theme="dark"] .cuny-callout.lvl-border-very_high { background: #2e1717; color: #ffc7c7; }
+[data-theme="dark"] .cuny-callout.lvl-border-low, [data-theme="dark"] .cuny-callout.lvl-border-moderate { background: #2a2412; color: #f5dc9a; }
+[data-theme="dark"] .cuny-suggest, [data-theme="dark"] .cuny .link-button { color: #8fb4ff; }
+[data-theme="dark"] .lvl.lvl-low { background: #173326; color: #9fe0bb; }
+[data-theme="dark"] .lvl.lvl-moderate { background: #3a2f0e; color: #f3d27a; }
+[data-theme="dark"] .lvl.lvl-high { background: #3d2214; color: #ffb48f; }
+[data-theme="dark"] .lvl.lvl-very_high { background: #3d1818; color: #ff9f9f; }
