@@ -1,5 +1,13 @@
 # Connect Ask SafeRide to OpenAI
 
+## Current public deployment
+
+The complete app is hosted at **https://saferide-explorer.onrender.com/**, with the phone presentation at **https://saferide-explorer.onrender.com/showcase/**. The chatbot has been verified with a real OpenAI request against the deployed backend and the bundled Times Square research evidence.
+
+The existing Render service is `saferide-explorer` in `My Workspace` (Virginia, free plan), created with the official CLI using the prepared `render.yaml` settings. It automatically deploys `main`; the YAML remains a deployment template and is not linked to an automatic Blueprint sync. Its build overrides the heap to 2048 MB, while the backend retains the 320 MB heap cap.
+
+The deployed key is stored privately in **Render → saferide-explorer → Environment → Secret Files → `.env`**. That secret file contains only `OPENAI_API_KEY`; it is separate from the local development `.env` and is never committed. To rotate the hosted key, edit the private file in Render and deploy the change. You can alternatively set a private `OPENAI_API_KEY` environment variable, which takes precedence over the file.
+
 ## Put your key here
 
 A local **`.env`** file has been created in the **`saferide-explorer/` project folder**, beside `package.json`. It is intentionally ignored by Git. Open that file in your editor and fill in this line:
