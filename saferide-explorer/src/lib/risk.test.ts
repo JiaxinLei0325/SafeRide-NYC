@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayTypeOf, distanceKm, nearestStation, parseRisk, periodOf, riskFor, safestTime } from "./risk";
+import { crowdOf, dayTypeOf, distanceKm, nearestStation, parseRisk, periodOf, riskFor, roughCount, safestTime, shouldSwitch } from "./risk";
 import { buildReport } from "../components/ReportModal";
 import { DICTS, translate } from "./i18n";
 import type { Station } from "../types/data";
@@ -82,5 +82,40 @@ describe("translations", () => {
   });
   it("fills placeholders", () => {
     expect(translate("en", "riskVsAverage", { x: "2.0" })).toBe("2.0× the citywide average per rider");
+  });
+});
+
+describe("live mode helpers", () => {
+  const t2 = parseRisk(`station_complex_id,period,day_type,rate,percentile,level,vs_average,riders_per_hour
+621,late_night,weekend,12.9,99.1,very_high,25.67,46
+621,evening,weekday,4.4,90.7,high,8.71,324
+621,morning,weekday,1.76,75.1,moderate,3.49,
+611,evening,weekday,0.3,21.6,low,0.59,11297`);
+  it("reads typical riders and leaves blanks as unknown", () => {
+    expect(riskFor(t2, "621", "evening", "weekday")?.ridersPerHour).toBe(324);
+    expect(riskFor(t2, "621", "morning", "weekday")?.ridersPerHour).toBeNull();
+  });
+  it("labels crowd level against the station's own busiest time", () => {
+    expect(crowdOf(t2, "621", riskFor(t2, "621", "late_night", "weekend")!)).toBe("quiet");
+    expect(crowdOf(t2, "621", riskFor(t2, "621", "evening", "weekday")!)).toBe("busy");
+    expect(crowdOf(t2, "621", riskFor(t2, "621", "morning", "weekday")!)).toBeNull();
+  });
+  it("rounds rider counts", () => {
+    expect(roughCount(46)).toBe(50);
+    expect(roughCount(324)).toBe(300);
+    expect(roughCount(11297)).toBe(11500);
+  });
+  it("only switches to a clearly closer station", () => {
+    expect(shouldSwitch(null, 0.3, false)).toBe(true);
+    expect(shouldSwitch(0.2, 0.18, false)).toBe(false);
+    expect(shouldSwitch(0.4, 0.1, false)).toBe(true);
+    expect(shouldSwitch(0.4, 0.1, true)).toBe(false);
+  });
+  it("has the new strings in every language", () => {
+    for (const d of Object.values(DICTS)) {
+      for (const k of ["liveUpdating", "ridersTypical", "crowd_quiet", "crowd_normal", "crowd_busy", "follow", "followOn", "followOff", "followSwitched"]) {
+        expect((d as Record<string, string>)[k], k).toBeTruthy();
+      }
+    }
   });
 });
