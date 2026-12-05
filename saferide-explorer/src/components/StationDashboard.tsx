@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import { X, MapPin, ChevronUp, ChevronDown } from "lucide-react";
 import type { Station, Row } from "../types/data";
 import { RouteBadges } from "./SubwayMap";
-import { Stats, Trend } from "./DataCharts";
+import { Stats, Trend, Patterns } from "./DataCharts";
 import RiskNow from "./RiskNow";
 import type { RiskTable } from "../lib/risk";
 import { useLang } from "../lib/i18n";
@@ -93,6 +93,7 @@ export default function StationDashboard({
         </div>
         <Stats rows={rows} />
         <Trend rows={rows} />
+        <Patterns rows={rows} />
         <p className="research-note">
           {t("researchNote")}
         </p>

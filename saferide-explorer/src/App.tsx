@@ -67,6 +67,7 @@ import ReportModal from "./components/ReportModal";
 import CunyCommute from "./components/CunyCommute";
 import {
   Empty,
+  Patterns,
   Stats,
   Trend,
 } from "./components/DataCharts";
@@ -766,6 +767,7 @@ function Explorer() {
                   </Empty>
                 )}
               </section>
+              <Patterns rows={visibleRows} />
 
             </div>
           </motion.main>
