@@ -9,10 +9,8 @@ import {
   XAxis,
   YAxis,
   Tooltip,
-  BarChart,
-  Bar,
 } from "recharts";
-import { ChartNoAxesCombined, CloudSun } from "lucide-react";
+import { ChartNoAxesCombined } from "lucide-react";
 import type { Row } from "../types/data";
 import { aggregate, timeline } from "../lib/data";
 export function Empty({
@@ -133,112 +131,6 @@ export function Trend({ rows }: { rows: Row[] }) {
           </ResponsiveContainer>
         </div>
       )}
-    </section>
-  );
-}
-export function Patterns({ rows }: { rows: Row[] }) {
-  const reduced = useReducedMotion();
-  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-  const data = days.map((day, i) => ({
-    day,
-    ...aggregate(
-      rows.filter(
-        (r) => (new Date(r.date + "T12:00:00Z").getUTCDay() + 6) % 7 === i,
-      ),
-    ),
-  }));
-  return (
-    <section className="data-section">
-      <h3>Temporal patterns</h3>
-      {rows.length ? (
-        <>
-          <ResponsiveContainer width="100%" height={170}>
-            <BarChart data={data}>
-              <XAxis dataKey="day" tick={{ fontSize: 12 }} />
-              <YAxis width={40} />
-              <Tooltip />
-              <Bar
-                dataKey="incidents"
-                fill="var(--chart-accent)"
-                radius={[5, 5, 0, 0]}
-                animationDuration={700}
-                isAnimationActive={!reduced}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-          <div className="comparison">
-            {["Weekday", "Weekend"].map((label, i) => {
-              const a = aggregate(
-                rows.filter((r) => {
-                  const d = new Date(r.date + "T12:00:00Z").getUTCDay();
-                  return i ? d === 0 || d === 6 : d > 0 && d < 6;
-                }),
-              );
-              return (
-                <span key={label}>
-                  {label}
-                  <strong>{a.rate?.toFixed(2) ?? "—"}</strong>
-                  <small>incidents / 1M entries</small>
-                </span>
-              );
-            })}
-          </div>
-        </>
-      ) : (
-        <Empty title="Patterns pending">
-          Daily observations support day-of-week analysis. Hourly patterns and
-          crime categories require additional source fields.
-        </Empty>
-      )}
-      <p className="muted">
-        Time-of-day results come from our hourly analysis: late-night reported
-        incident rates (12 to 6am) were about 9 times the morning rush rate. See
-        the charts on our project website.
-      </p>
-    </section>
-  );
-}
-export function Environment({ rows }: { rows: Row[] }) {
-  const temp = rows.filter((r) => r.temperature !== null),
-    rain = rows.filter((r) => r.precipitation !== null);
-  return (
-    <section className="data-section">
-      <h3>
-        <CloudSun size={18} /> Environmental conditions
-      </h3>
-      {temp.length || rain.length ? (
-        <div className="comparison">
-          <span>
-            Mean temperature
-            <strong>
-              {temp.length
-                ? (
-                    temp.reduce((s, r) => s + r.temperature!, 0) / temp.length
-                  ).toFixed(1) + " °C"
-                : "—"}
-            </strong>
-          </span>
-          <span>
-            Mean precipitation
-            <strong>
-              {rain.length
-                ? (
-                    rain.reduce((s, r) => s + r.precipitation!, 0) / rain.length
-                  ).toFixed(1) + " mm"
-                : "—"}
-            </strong>
-          </span>
-        </div>
-      ) : (
-        <p className="muted">
-          Temperature and precipitation have not been supplied.
-        </p>
-      )}
-      <p className="muted">
-        Weather associations await externally validated analysis. Descriptive
-        means use available station-day observations, not independent weather
-        samples.
-      </p>
     </section>
   );
 }

@@ -67,7 +67,6 @@ import ReportModal from "./components/ReportModal";
 import CunyCommute from "./components/CunyCommute";
 import {
   Empty,
-  Patterns,
   Stats,
   Trend,
 } from "./components/DataCharts";
@@ -767,7 +766,6 @@ function Explorer() {
                   </Empty>
                 )}
               </section>
-              <Patterns rows={visibleRows} />
 
             </div>
           </motion.main>
@@ -1030,8 +1028,7 @@ function Explorer() {
               </button>
               <p className="muted">
                 Local imports stay in this tab. Required CSV columns:
-                station_complex_id, date, incidents, ridership. Optional:
-                temperature (°C), precipitation (mm).
+                station_complex_id, date, incidents, ridership.
               </p>
               <button
                 className="secondary-button"
