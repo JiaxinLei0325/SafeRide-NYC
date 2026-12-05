@@ -22,6 +22,7 @@ import {
   Globe,
   Flag,
   LocateFixed,
+  GraduationCap,
   Navigation,
 } from "lucide-react";
 import type {
@@ -65,6 +66,7 @@ import {
   type RiskTable,
 } from "./lib/risk";
 import ReportModal from "./components/ReportModal";
+import CunyCommute from "./components/CunyCommute";
 import {
   Empty,
   ModelPanel,
@@ -102,7 +104,7 @@ function Explorer() {
     [showResources, setShowResources] = useState(false),
     [filters, setFilters] = useState<Filters>(initial),
     [selected, setSelected] = useState<Station | null>(null),
-    [screen, setScreen] = useState<"map" | "analysis" | "about">("map"),
+    [screen, setScreen] = useState<"map" | "cuny" | "analysis" | "about">("map"),
     [layer, setLayer] = useState<Layer>("network"),
     [openFilters, setOpenFilters] = useState(false),
     [openData, setOpenData] = useState(false),
@@ -318,6 +320,7 @@ function Explorer() {
         <nav className="desktop-nav">
           {[
             ["map", t("explore"), Map],
+            ["cuny", t("cuny"), GraduationCap],
             ["analysis", t("analysis"), ChartNoAxesCombined],
             ["about", t("about"), Info],
           ].map(([id, label, Icon]) => (
@@ -671,6 +674,17 @@ function Explorer() {
               )}
             </AnimatePresence>
           </motion.main>
+        ) : screen === "cuny" ? (
+          <motion.main key="cuny" className="content-page" {...enter}>
+            <CunyCommute
+              stations={geo.stations}
+              risk={mode === "demo" ? null : risk}
+              onOpenStation={(s) => {
+                update("query", "");
+                selectStation(s);
+              }}
+            />
+          </motion.main>
         ) : screen === "analysis" ? (
           <motion.main key="analysis" className="content-page" {...enter}>
             <div className="eyebrow">THE BIGGER PICTURE</div>
@@ -872,6 +886,7 @@ function Explorer() {
       <footer className="bottom-nav">
         {[
           ["map", t("explore"), Map],
+          ["cuny", t("cuny"), GraduationCap],
           ["analysis", t("analysis"), ChartNoAxesCombined],
           ["about", t("about"), Info],
         ].map(([id, label, Icon]) => (

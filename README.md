@@ -126,3 +126,8 @@ npm run dev
 ```
 
 Open `/showcase` for the phone presentation. See the [Explorer README](saferide-explorer/README.md) for research schemas, tests, builds, and deployment/embedding instructions. Research statistics remain pending until a compatible station-day dataset is supplied; existing borough-level outputs are not presented as station-level findings.
+
+## Features
+
+- **CUNY Commute:** pick your CUNY campus, the station near home and your weekly class times. The page rates every trip to and from campus with the station model, highlights the riskiest one, and suggests class time windows that would make a risky trip safer. The schedule stays on your device.
+- **Live mode:** the follow-my-location button opens the nearest station as you move, and the risk card switches time period on its own.
