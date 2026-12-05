@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
-import { createHash } from "node:crypto";
+import { createReadStream } from "node:fs";
+import { parseResearchStream } from "./stream.mjs";
 import { fileURLToPath } from "node:url";
 import {
   aggregate,
@@ -7,7 +8,6 @@ import {
   filterStations,
   parseStations,
   timeline,
-  validateResearch,
   validateModel,
   routeColors,
 } from "../src/lib/data.ts";
@@ -113,13 +113,17 @@ export function loadDataset() {
   if (!datasetPromise)
     datasetPromise = (async () => {
       const directory = new URL("../public/data/", import.meta.url);
-      const [stationText, observationText] = await Promise.all(
-        ["stations.csv", "station_daily.csv"].map((name) =>
-          readFile(new URL(name, directory), "utf8"),
-        ),
+      const stationText = await readFile(
+        new URL("stations.csv", directory),
+        "utf8",
       );
-      const stations = parseStations(stationText),
-        rows = validateResearch(observationText, stations);
+      const stations = parseStations(stationText);
+      const { rows, digest } = await parseResearchStream(
+        createReadStream(new URL("station_daily.csv", directory), {
+          encoding: "utf8",
+        }),
+        stations,
+      );
       if (!rows.length) throw new Error("No observations supplied");
       let model = null;
       try {
@@ -135,7 +139,7 @@ export function loadDataset() {
         stations,
         rows,
         model,
-        digest: createHash("sha256").update(observationText).digest("hex"),
+        digest,
       };
     })().catch(() => {
       datasetPromise = undefined;

@@ -49,7 +49,7 @@ Keep the official project introduction on Google Sites. Deploy this `saferide-ex
 - Start: `npm start`.
 - Set **`OPENAI_API_KEY` as a private server environment variable/secret in the hosting dashboard**. Do not upload your local `.env` or configure it as a frontend/build-time public variable.
 - Optional: `OPENAI_MODEL=gpt-5.4-mini`; choose another supported model if your API project requires it.
-- A local cold-load check of the current research file used about 543 MB of process RSS; allow roughly 1 GB of backend memory for this dataset rather than assuming a 512 MB instance is sufficient.
+- The backend now streams CSV validation instead of retaining a second raw record table. A local full-dataset/citywide check with a 320 MB JavaScript heap cap used about 288 MB of process RSS. The supplied Render configuration selects the free 512 MB service; production memory still needs verification on the host.
 - The server honors the host's `PORT` and serves the built app, `/showcase/`, data files, and `/api/chat` on the same origin.
 - An optional Dockerfile is supplied. Its `.dockerignore` excludes `.env` files. Inject the key at runtime using the hosting provider's secret settings, not a Docker build argument.
 - Embed the deployed HTTPS `/showcase/` URL in Google Sites. The framing rules from the main README still apply.
@@ -100,3 +100,5 @@ Official references: [Responses API text generation](https://developers.openai.c
 Final merged verification: all 42 automated tests passed, the normal and single-HTML builds succeeded, and `npm run dev:full` started both local services. The backend validated all 529,576 bundled observations and built a Times Square evidence summary without sending any provider request. Browser interaction testing for the new chat was limited by concurrent user activity; the HTTP flow was tested with a mocked provider and the real missing-key state.
 
 Live-check regression fix: generated prose may quote exact numbers from the specific facts it cites, with comma formatting normalized. Unknown numeric values are rejected. The structured output schema also limits cited facts to four, matching server validation. All 43 tests pass after this update.
+
+Render deployment is prepared in the repository-root `render.yaml`: it deploys the complete app and backend together from `saferide-explorer/`, selects the free web-service tier, and prompts for the server secret. No secret value is stored in that file. The free service can sleep while idle; its first visit may need to wait for startup.

@@ -1,0 +1,24 @@
+# SafeRide public app + private OpenAI backend. No API key belongs in this file.
+services:
+  - type: web
+    name: saferide-explorer
+    runtime: node
+    repo: https://github.com/JiaxinLei0325/SafeRide-NYC
+    branch: main
+    rootDir: saferide-explorer
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/chat
+    autoDeployTrigger: commit
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-5.4-mini
+      - key: NODE_OPTIONS
+        value: --max-old-space-size=320
+      - key: CHAT_DAILY_LIMIT
+        value: "200"
+      - key: TRUST_PROXY
+        value: "0"

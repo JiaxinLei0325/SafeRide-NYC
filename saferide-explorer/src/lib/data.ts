@@ -111,13 +111,15 @@ const number = (raw: string | undefined, column: string, row: number) => {
     throw new Error(`Row ${row}: invalid ${column}.`);
   return n;
 };
-export function validateResearch(text: string, stations: Station[]): Row[] {
-  const { rows, fields } = parseCSV(text);
-  for (const f of ["station_complex_id", "date", "incidents", "ridership"])
-    if (!fields.includes(f)) throw new Error(`Missing required column: ${f}`);
+export function validateResearchFields(fields: string[]) {
+  for (const column of ["station_complex_id", "date", "incidents", "ridership"])
+    if (!fields.includes(column))
+      throw new Error(`Missing required column: ${column}`);
+}
+export function createResearchValidator(stations: Station[]) {
   const seen = new Set<string>();
   const stationIds = new Set(stations.map((s) => s.id));
-  return rows.map((r, i) => {
+  return (r: Record<string, string>, i: number): Row => {
     const id = r.station_complex_id.trim(),
       date = r.date.trim();
     if (!stationIds.has(id))
@@ -144,7 +146,12 @@ export function validateResearch(text: string, stations: Station[]): Row[] {
       temperature: number(r.temperature, "temperature", i + 2),
       precipitation: number(r.precipitation, "precipitation", i + 2),
     };
-  });
+  };
+}
+export function validateResearch(text: string, stations: Station[]): Row[] {
+  const { rows, fields } = parseCSV(text);
+  validateResearchFields(fields);
+  return rows.map(createResearchValidator(stations));
 }
 export function filterStations(stations: Station[], f: Filters) {
   const q = f.query.toLowerCase().trim();
