@@ -3965,3 +3965,7 @@ th {
 [data-theme="dark"] .lvl.lvl-moderate { background: #3a2f0e; color: #f3d27a; }
 [data-theme="dark"] .lvl.lvl-high { background: #3d2214; color: #ffb48f; }
 [data-theme="dark"] .lvl.lvl-very_high { background: #3d1818; color: #ff9f9f; }
+
+.method-section h4 { font-size: 0.95rem; font-weight: 650; margin: 18px 0 6px; }
+.method-section ul { margin: 0 0 6px; padding-left: 20px; line-height: 1.65; list-style: disc; }
+.method-section li { margin-bottom: 4px; }
