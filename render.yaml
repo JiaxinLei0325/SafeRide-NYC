@@ -7,7 +7,7 @@ services:
     branch: main
     rootDir: saferide-explorer
     plan: free
-    buildCommand: npm ci --include=dev && npm run build
+    buildCommand: npm ci --include=dev && NODE_OPTIONS=--max-old-space-size=2048 npm run build
     startCommand: npm start
     healthCheckPath: /api/chat
     autoDeployTrigger: commit

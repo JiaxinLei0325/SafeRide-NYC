@@ -45,9 +45,9 @@ Questions, recent conversation text, and summarized public team research are sen
 Keep the official project introduction on Google Sites. Deploy this `saferide-explorer/` folder as a Node web service:
 
 - Runtime: Node.js 22.18 or newer.
-- Install/build: `npm ci && npm run build`.
+- Install/build: `npm ci --include=dev && NODE_OPTIONS=--max-old-space-size=2048 npm run build`. The build needs a larger heap than the running backend.
 - Start: `npm start`.
-- Set **`OPENAI_API_KEY` as a private server environment variable/secret in the hosting dashboard**. Do not upload your local `.env` or configure it as a frontend/build-time public variable.
+- Set **`OPENAI_API_KEY` as a private server environment variable/secret in the hosting dashboard**. Render also supports a private secret file named `.env` containing only that key; `npm start` reads it at runtime. Keep the local development `.env` out of Git and never configure the key as a frontend public variable.
 - Optional: `OPENAI_MODEL=gpt-5.4-mini`; choose another supported model if your API project requires it.
 - The backend now streams CSV validation instead of retaining a second raw record table. A local full-dataset/citywide check with a 320 MB JavaScript heap cap used about 288 MB of process RSS. The supplied Render configuration selects the free 512 MB service; production memory still needs verification on the host.
 - The server honors the host's `PORT` and serves the built app, `/showcase/`, data files, and `/api/chat` on the same origin.

@@ -23,7 +23,9 @@ export function createApp({
     .split(",")
     .map((s) => s.trim()),
   serveStatic = true,
+  staticDir = DIST,
 } = {}) {
+  const staticRoot = resolve(staticDir);
   return async (req, res) => {
     const json = (status, body) => {
       res.writeHead(status, {
@@ -126,8 +128,8 @@ export function createApp({
         json(400, { message: "Invalid path." });
         return;
       }
-      let file = resolve(DIST, "." + decoded);
-      if (file !== DIST && !file.startsWith(DIST + sep)) {
+      let file = resolve(staticRoot, "." + decoded);
+      if (file !== staticRoot && !file.startsWith(staticRoot + sep)) {
         json(403, { message: "Invalid path." });
         return;
       }
@@ -136,7 +138,7 @@ export function createApp({
           file = resolve(file, "index.html");
       } catch {
         if (decoded === "/showcase")
-          file = resolve(DIST, "showcase/index.html");
+          file = resolve(staticRoot, "showcase/index.html");
         else {
           json(404, {
             message: "Not found. Run npm run build before npm start.",
