@@ -119,7 +119,8 @@ images/      charts saved by notebooks 02 and 03
 
 The React + TypeScript interactive subway explorer is in [`saferide-explorer/`](saferide-explorer/). It includes official MTA/NYC geography, station search and filters, research CSV/model imports, and an interactive phone showcase for embedding in Google Sites.
 
-**Public app:** https://saferide-explorer.onrender.com/  
+**Public app:** https://saferide-explorer.onrender.com/
+
 **Phone showcase / Google Sites embed:** https://saferide-explorer.onrender.com/showcase/
 
 The Render deployment serves both the app and Ask SafeRide's private OpenAI backend. GitHub updates to `main` deploy automatically. The free service may take about a minute to wake after being idle. In Google Sites, add the showcase URL with **Insert → Embed**, then publish the Site to make the embed visible to visitors.
