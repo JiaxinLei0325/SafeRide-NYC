@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { AlertTriangle, Check, Copy, ExternalLink, LocateFixed, Phone, X } from "lucide-react";
+import { AlertTriangle, Check, Copy, ExternalLink, LocateFixed, MessageSquareText, X } from "lucide-react";
 import type { Station } from "../types/data";
 import { useLang, type Lang } from "../lib/i18n";
 import { formatDistance, getPosition, nearestStation } from "../lib/risk";
@@ -75,6 +75,22 @@ export function buildReport(o: { category: string; station: string; detail: stri
   return lines.join("\n");
 }
 
+/** Short version for a text to 911: what happened, where (station and borough) and when, as NYC Text-to-911 asks. */
+export function build911Text(o: { category: string; station: string; detail: string; when: string; english: string }) {
+  const parts = [
+    `Subway emergency: ${o.category}.`,
+    `Location: ${o.station || "subway station not specified"}${o.detail ? `, ${o.detail}` : ""}.`,
+    o.when ? `Time: ${o.when}.` : "",
+    o.english ? `Details: ${o.english}` : "",
+  ];
+  return parts.filter(Boolean).join(" ");
+}
+
+/** sms: link that opens the phone's messages app addressed to 911 with the text filled in. The user still presses Send. */
+export function sms911Href(body: string) {
+  return `sms:911?&body=${encodeURIComponent(body)}`;
+}
+
 function localDateTime() {
   const d = new Date();
   d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
@@ -92,6 +108,7 @@ export default function ReportModal({ stations, initialStation, onClose }: { sta
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
   const [report, setReport] = useState("");
+  const [smsBody, setSmsBody] = useState("");
   const [copied, setCopied] = useState(false);
   const [note, setNote] = useState("");
   const station = sorted.find((s) => s.id === stationId);
@@ -111,14 +128,16 @@ export default function ReportModal({ stations, initialStation, onClose }: { sta
     setBusy(true); setCopied(false);
     const cat = CATEGORIES.find((c) => c.id === category)?.en ?? "Not specified";
     const tr = desc.trim() ? await translateToEnglish(desc.trim(), lang) : { text: "", translated: false, source: "en" };
-    const text = buildReport({
+    const fields = {
       category: cat,
       station: station ? `${station.name}, ${station.borough}` : "",
       detail: detail.trim(),
       when: when ? new Date(when).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }) : "",
-      english: tr.text, original: desc.trim(), source: tr.source, translated: tr.translated,
-    });
+      english: tr.text,
+    };
+    const text = buildReport({ ...fields, original: desc.trim(), source: tr.source, translated: tr.translated });
     setReport(text);
+    setSmsBody(build911Text(fields));
     setNote(tr.translated ? t("reportTranslatedBy") : tr.source.startsWith("en") ? "" : t("reportNoTranslator"));
     try {
       const saved = JSON.parse(localStorage.getItem("saferide-reports") ?? "[]");
@@ -143,7 +162,7 @@ export default function ReportModal({ stations, initialStation, onClose }: { sta
       >
         <button className="icon-button close" aria-label={t("close")} onClick={onClose}><X size={21} /></button>
         <h2>{t("reportTitle")}</h2>
-        <a className="report-emergency" href="tel:911"><Phone size={16} /> {t("reportEmergency")}</a>
+        <p className="report-emergency"><MessageSquareText size={16} /> {t("reportEmergency")}</p>
         <p className="report-disclaimer"><AlertTriangle size={14} /> {t("reportNotSent")}</p>
 
         <label className="report-label">{t("reportLocation")}</label>
@@ -173,7 +192,7 @@ export default function ReportModal({ stations, initialStation, onClose }: { sta
         <textarea id="report-desc" className="report-input" rows={4} value={desc} onChange={(e) => setDesc(e.target.value)} />
         <p className="report-hint">{t("reportDescriptionHint")}</p>
 
-        <button className="primary-button" disabled={busy || (!category && !desc.trim())} onClick={generate}>
+        <button className="primary-button" disabled={busy || (!category && !stationId && !desc.trim())} onClick={generate}>
           {busy ? t("reportTranslating") : t("reportGenerate")}
         </button>
 
@@ -187,8 +206,9 @@ export default function ReportModal({ stations, initialStation, onClose }: { sta
             {note && <p className="report-hint">{note}</p>}
             <p className="report-hint">{t("reportSaved")}</p>
             <p className="report-label">{t("reportNext")}</p>
+            <p className="report-hint">{t("text911Hint")}</p>
             <div className="report-links">
-              <a href="tel:911"><Phone size={14} /> {t("call911")}</a>
+              <a className="report-text911" href={sms911Href(smsBody)}><MessageSquareText size={14} /> {t("call911")}</a>
               <a href={LINKS.howTo} target="_blank" rel="noreferrer"><ExternalLink size={14} /> {t("nypdHowTo")}</a>
               <a href={LINKS.online} target="_blank" rel="noreferrer"><ExternalLink size={14} /> {t("nypdOnline")}</a>
               <a href={LINKS.nyc311} target="_blank" rel="noreferrer"><ExternalLink size={14} /> {t("nyc311")}</a>

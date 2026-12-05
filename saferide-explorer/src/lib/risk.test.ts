@@ -119,3 +119,14 @@ describe("live mode helpers", () => {
     }
   });
 });
+
+import { build911Text, sms911Href } from "../components/ReportModal";
+describe("text to 911", () => {
+  it("builds a short message with what, where and when", () => {
+    const m = build911Text({ category: "Robbery", station: "Fort Hamilton Pkwy, Brooklyn", detail: "north end of platform", when: "Dec 5, 2026, 9:20 PM", english: "" });
+    expect(m).toBe("Subway emergency: Robbery. Location: Fort Hamilton Pkwy, Brooklyn, north end of platform. Time: Dec 5, 2026, 9:20 PM.");
+  });
+  it("opens messages addressed to 911 with the body encoded", () => {
+    expect(sms911Href("a b&c")).toBe("sms:911?&body=a%20b%26c");
+  });
+});
